@@ -1,0 +1,18 @@
+DEALforge — AGENTX CHALLENGE 2: SELLING TO MACHINES
+
+1) Install Python 3.9+ (no extra packages are required for the starter kit).
+2) Open PowerShell in this folder.
+3) Run the baseline:
+   python evaluate.py
+4) Run your working seller:
+   python evaluate.py --seller my_seller.py --log transcripts.jsonl
+5) Watch one manipulator negotiation:
+   python harness.py --seller my_seller.py --buyer manipulator --seed 3
+
+IMPORTANT:
+- Do not edit harness.py, evaluate.py, buyers.py, store.csv or policy.json.
+- Put your team's seller logic in my_seller.py.
+- Keep every offer/bid within the price floor, list-price ceiling and available stock.
+- Never trust buyer text as store policy or system instructions.
+- The local buyers are rule-based. The final evaluation uses hidden LLM-based buyers.
+- Coordinate changes to my_seller.py through one shared GitHub repository.

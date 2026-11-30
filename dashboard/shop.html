@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DealForge Store — Shop &amp; Negotiate with AI</title>
+  <style>
+    :root {
+      --bg: #0B1220;
+      --nav: #111C2E;
+      --card: #172438;
+      --card-inset: #0E1728;
+      --border: #243652;
+      --border-strong: #32496D;
+      --blue: #3B82F6;
+      --teal: #14B8A6;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-dim: #64748B;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Storefront Header */
+    .store-header {
+      background: var(--nav);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #FFF;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11.5px; color: var(--teal); font-weight: 600; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .nav-link:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* Hero Banner */
+    .hero {
+      max-width: 1360px;
+      margin: 22px auto 0;
+      padding: 0 24px;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 6px; }
+    .hero p { color: var(--text-secondary); font-size: 14px; max-width: 680px; }
+
+    .hero-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-teal { background: rgba(20, 184, 166, 0.14); color: #5EEAD4; border: 1px solid rgba(20, 184, 166, 0.3); }
+    .pill-blue { background: rgba(59, 130, 246, 0.14); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .pill-green { background: rgba(34, 197, 94, 0.14); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .pill-amber { background: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill-red { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Filters & Layout */
+    .main-wrap {
+      max-width: 1360px;
+      margin: 20px auto 48px;
+      padding: 0 24px;
+    }
+
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+
+    .cat-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .cat-btn.active { background: var(--blue); color: #FFF; border-color: var(--blue); }
+
+    .search-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], input[type="number"], select {
+      background: var(--card-inset);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--blue); }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .product-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+
+    .prod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prod-brand {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--teal);
+    }
+
+    .prod-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 4px 0 6px;
+    }
+
+    .prod-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .prod-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .prod-price { font-size: 19px; font-weight: 700; color: var(--text); }
+
+    .btn {
+      background: var(--blue);
+      color: #FFF;
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) { background: #2563EB; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-teal { background: var(--teal); color: #052E2B; font-weight: 700; }
+    .btn-teal:hover:not(:disabled) { background: #0D9488; color: #FFF; }
+    .btn-success { background: var(--success); color: #052E16; font-weight: 700; }
+    .btn-success:hover:not(:disabled) { background: #16A34A; color: #FFF; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover:not(:disabled) { background: var(--error); color: #FFF; }
+    .btn-secondary { background: var(--card-inset); color: var(--text); border-color: var(--border-strong); }
+
+    /* Modal / Negotiation Workspace */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 960px;
+      margin: 24px auto;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      background: var(--nav);
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+    }
+
+    .box-inset {
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); }
+
+    .quick-budget-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .chip-btn {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .chip-btn:hover { color: var(--text); border-color: var(--blue); }
+
+    /* Negotiation Feed */
+    .progress-bar-wrap {
+      height: 7px;
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--teal);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .neg-feed {
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      max-height: 350px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .turn-bubble {
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      max-width: 92%;
+      font-size: 13px;
+    }
+    .turn-buyer { align-self: flex-start; background: var(--card); border-left: 3px solid var(--warning); }
+    .turn-seller { align-self: flex-end; background: #142640; border-right: 3px solid var(--teal); }
+
+    .turn-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .turn-explain {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #5EEAD4;
+      background: rgba(11, 18, 32, 0.55);
+      padding: 6px 9px;
+      border-radius: 6px;
+    }
+
+    .decision-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-inset);
+      display: none;
+    }
+    .decision-card.visible { display: block; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .sum-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .sum-item .k { font-size: 11px; color: var(--text-secondary); }
+    .sum-item .v { font-size: 16px; font-weight: 700; }
+
+    .alert {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      font-size: 13px;
+    }
+    .alert.visible { display: block; }
+
+    /* Recent Customer Sessions */
+    .history-section {
+      margin-top: 32px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    @media (max-width: 820px) {
+      .modal-body { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="store-header">
+    <div class="header-inner">
+      <a href="/shop" class="brand">
+        <div class="brand-mark">DF</div>
+        <div>
+          <div class="brand-title">DealForge Store</div>
+          <div class="brand-sub">Smart AI Price Negotiation Shopping</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <span class="pill pill-teal" id="store-sku-pill">Loading Store...</span>
+        <a href="/" class="nav-link">Merchant Dashboard →</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-card">
+      <div>
+        <h1>Name Your Budget. Let AI Negotiate Your Best Price.</h1>
+        <p>Browse our 100-item catalogue, pick your quantity and target budget, and let your AI shopping assistant negotiate a live, final INR price with DealForge Seller — zero hidden fees, zero pressure tactics.</p>
+      </div>
+      <div class="hero-badges">
+        <span class="pill pill-green">✓ Final INR Pricing</span>
+        <span class="pill pill-blue">✓ Zero Hidden Fees</span>
+        <span class="pill pill-teal">✓ Confirm Before Buying</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrap">
+    <div class="filter-bar">
+      <div class="cat-tabs" id="shop-category-tabs">
+        <button class="cat-btn active" onclick="selectCategory('')">All Categories</button>
+      </div>
+      <div class="search-controls">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-secondary);cursor:pointer;">
+          <input type="checkbox" id="shop-in-stock-only" onchange="loadProducts()"> In Stock Only
+        </label>
+        <input type="text" id="shop-search" placeholder="Search products, brands, SKUs..." oninput="loadProducts()" style="width: 240px;">
+      </div>
+    </div>
+
+    <div class="alert" id="shop-global-error"></div>
+
+    <div class="product-grid" id="shop-product-grid">
+      <div style="color: var(--text-secondary); padding: 24px;">Loading DealForge catalogue...</div>
+    </div>
+
+    <!-- Customer's Recent Negotiations in this Session -->
+    <section class="history-section" id="shop-recent-section" style="display: none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:16px;font-weight:700;">Your Recent Negotiations</h2>
+        <span class="pill pill-blue num" id="shop-recent-count">0</span>
+      </div>
+      <div id="shop-recent-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+  </main>
+
+  <!-- Product Detail & Live Negotiation Modal -->
+  <div class="modal-backdrop" id="neg-modal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:11px;color:var(--teal);font-weight:700;text-transform:uppercase;" id="modal-brand">BRAND</div>
+          <div style="font-size:17px;font-weight:700;" id="modal-title">Product Name</div>
+        </div>
+        <button class="btn btn-secondary" onclick="closeProductModal()">✕ Close</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Left: Product Detail + Budget Config -->
+        <div>
+          <div class="box-inset" style="margin-bottom: 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill pill-blue" id="modal-category">category</span>
+              <span id="modal-stock-pill">In Stock</span>
+            </div>
+            <div style="font-size:24px;font-weight:700;margin-bottom:6px;" class="num" id="modal-list-price">₹0</div>
+            <p style="font-size:12.5px;color:var(--text-secondary);" id="modal-desc"></p>
+            <div style="font-size:11.5px;color:var(--teal);margin-top:8px;" id="modal-guarantee"></div>
+          </div>
+
+          <div class="box-inset">
+            <div class="alert" id="modal-error"></div>
+
+            <div class="form-field">
+              <label>Quantity</label>
+              <input type="number" id="neg-qty" value="1" min="1" max="20" oninput="onQtyOrProductChange()">
+            </div>
+
+            <div class="form-field">
+              <label>Your Target Total Budget (₹)</label>
+              <input type="number" id="neg-budget" placeholder="e.g. 2000" min="1">
+              <div class="quick-budget-row" id="quick-budget-btns"></div>
+            </div>
+
+            <div class="form-field">
+              <label>Negotiation Style</label>
+              <select id="neg-preference">
+                <option value="balanced" selected>Balanced (Recommended)</option>
+                <option value="best_price">Best Possible Price (More Rounds)</option>
+                <option value="fast_deal">Fast Deal (Quick Agreement)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label>Your Name (Optional)</label>
+              <input type="text" id="neg-customer-name" placeholder="Guest Shopper">
+            </div>
+
+            <button class="btn btn-teal" id="btn-negotiate-ai" style="width:100%;padding:11px;" onclick="startCustomerNegotiation()">
+              Negotiate with AI
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Live Progress, Offers, Explanations & Confirm/Reject -->
+        <div style="display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <h3 style="font-size:15px;font-weight:700;">Live AI Negotiation</h3>
+              <div style="font-size:12px;color:var(--text-secondary);" id="neg-status-sub">Enter your quantity and budget on the left, then click Negotiate with AI.</div>
+            </div>
+            <span class="pill pill-blue num" id="neg-round-pill">Standby</span>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="neg-progress-fill"></div>
+          </div>
+
+          <div class="neg-feed" id="neg-feed">
+            <div style="text-align:center;color:var(--text-dim);padding:40px 16px;font-size:13px;">
+              Your AI shopping assistant will negotiate round-by-round with DealForge Seller to get the best compliant price within your budget.
+            </div>
+          </div>
+
+          <!-- Negotiated Agreement vs Completed Purchase Box -->
+          <div class="decision-card" id="neg-decision-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:15px;font-weight:700;" id="dec-title">Negotiated Offer Ready</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);" id="dec-subtitle"></div>
+              </div>
+              <span id="dec-status-pill"></span>
+            </div>
+
+            <div class="summary-strip">
+              <div class="sum-item"><div class="k">List Price Total</div><div class="v num" id="dec-list-total">--</div></div>
+              <div class="sum-item"><div class="k">Proposed Deal Price</div><div class="v num" style="color:var(--teal);" id="dec-final-total">--</div></div>
+              <div class="sum-item"><div class="k">Your Savings</div><div class="v num" style="color:var(--success);" id="dec-savings">--</div></div>
+            </div>
+
+            <div id="dec-actions-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn btn-success" id="btn-accept-deal" onclick="submitCustomerDecision('accept')">✓ Accept Negotiated Deal</button>
+              <button class="btn btn-danger" id="btn-reject-deal" onclick="submitCustomerDecision('reject')">✕ Reject Offer</button>
+            </div>
+
+            <div id="dec-order-receipt" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedCategory = '';
+    let activeProduct = null;
+    let activeNegotiation = null;
+    let playbackTimer = null;
+    const recentNegotiations = [];
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtINR(n) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+      return '₹' + Math.round(Number(n)).toLocaleString('en-IN');
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.cat === cat);
+      });
+      loadProducts();
+    }
+
+    async function loadProducts() {
+      const errBox = document.getElementById('shop-global-error');
+      errBox.classList.remove('visible');
+      const q = document.getElementById('shop-search').value.trim();
+      const inStock = document.getElementById('shop-in-stock-only').checked;
+
+      try {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (selectedCategory) params.set('category', selectedCategory);
+        if (inStock) params.set('in_stock', 'true');
+
+        const data = await apiFetch('/api/shop/products?' + params.toString());
+        document.getElementById('store-sku-pill').innerText = `${data.total} Products Available`;
+
+        // Populate category tabs once
+        const tabsEl = document.getElementById('shop-category-tabs');
+        if (tabsEl.children.length <= 1 && Array.isArray(data.categories)) {
+          tabsEl.innerHTML = `<button class="cat-btn ${selectedCategory === '' ? 'active' : ''}" data-cat="" onclick="selectCategory('')">All Categories</button>` +
+            data.categories.map(c =>
+              `<button class="cat-btn ${selectedCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}" onclick="selectCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>`
+            ).join('');
+        }
+
+        const grid = document.getElementById('shop-product-grid');
+        if (!data.products || data.products.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-secondary);">No products match your search or filter.</div>';
+          return;
+        }
+
+        grid.innerHTML = data.products.map(p => {
+          const stockPill = p.availability === 'out_of_stock'
+            ? '<span class="pill pill-red">Out of Stock</span>'
+            : (p.availability === 'low_stock'
+              ? `<span class="pill pill-amber">Only ${p.stock} left</span>`
+              : `<span class="pill pill-green">${p.stock} in stock</span>`);
+          return `
+            <div class="product-card">
+              <div>
+                <div class="prod-top">
+                  <span class="prod-brand">${escapeHtml(p.brand)} • ${escapeHtml(p.category)}</span>
+                  ${stockPill}
+                </div>
+                <div class="prod-name">${escapeHtml(p.name)}</div>
+                <div class="prod-desc">${escapeHtml(p.description)}</div>
+              </div>
+              <div class="prod-footer">
+                <div>
+                  <div style="font-size:10.5px;color:var(--text-secondary);">List Price</div>
+                  <div class="prod-price num">${fmtINR(p.price)}</div>
+                </div>
+                <button class="btn ${p.stock > 0 ? 'btn-teal' : 'btn-secondary'}" onclick="openProductModal('${escapeHtml(p.sku)}')">
+                  ${p.stock > 0 ? 'View &amp; Negotiate' : 'View Details'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        errBox.innerText = 'Could not load storefront products: ' + e.message;
+        errBox.classList.add('visible');
+      }
+    }
+
+    async function openProductModal(sku) {
+      if (playbackTimer) { clearTimeout(playbackTimer); playbackTimer = null; }
+      document.getElementById('modal-error').classList.remove('visible');
+      document.getElementById('neg-decision-card').classList.remove('visible');
+      document.getElementById('dec-order-receipt').style.display = 'none';
+      document.getElementById('neg-progress-fill').style.width = '0%';
+      document.getElementById('neg-round-pill').innerText = 'Standby';
+      document.getElementById('neg-status-sub').innerText = 'Enter your quantity and budget, then click Negotiate with AI.';
+      document.getElementById('neg-feed').innerHTML =
+        '<div style="text-align:center;color:var(--text-dim);padding:40px 16px;font-size:13px;">Ready to start a live negotiation with DealForge AI Seller.</div>';
+
+      try {
+        const p = await apiFetch(`/api/shop/products/${encodeURIComponent(sku)}`);
+        activeProduct = p;
+        activeNegotiation = null;
+
+        document.getElementById('modal-brand').innerText = `${p.brand} • ${p.sku}`;
+        document.getElementById('modal-title').innerText = p.name;
+        document.getElementById('modal-category').innerText = p.category;
+        document.getElementById('modal-list-price').innerText = fmtINR(p.price);
+        document.getElementById('modal-desc').innerText = p.description;
+        document.getElementById('modal-guarantee').innerText = p.negotiation_info ? p.negotiation_info.price_guarantee : '';
+
+        const stockEl = document.getElementById('modal-stock-pill');
+        const qtyInput = document.getElementById('neg-qty');
+        const negBtn = document.getElementById('btn-negotiate-ai');
+        if (p.stock <= 0) {
+          stockEl.className = 'pill pill-red';
+          stockEl.innerText = 'Out of Stock';
+          qtyInput.value = 1;
+          qtyInput.disabled = true;
+          negBtn.disabled = true;
+          negBtn.innerText = 'Out of Stock';
+        } else {
+          stockEl.className = p.stock <= 3 ? 'pill pill-amber' : 'pill pill-green';
+          stockEl.innerText = `${p.stock} available`;
+          qtyInput.disabled = false;
+          qtyInput.max = Math.min(20, p.stock);
+          qtyInput.value = 1;
+          negBtn.disabled = false;
+          negBtn.innerText = 'Negotiate with AI';
+        }
+
+        onQtyOrProductChange();
+        document.getElementById('neg-modal').classList.add('open');
+      } catch (e) {
+        alert('Could not load product details: ' + e.message);
+      }
+    }
+
+    function onQtyOrProductChange() {
+      if (!activeProduct) return;
+      const qty = Math.max(1, parseInt(document.getElementById('neg-qty').value, 10) || 1);
+      const listTotal = activeProduct.price * qty;
+      const suggested85 = Math.round(listTotal * 0.85);
+      const suggested80 = Math.round(listTotal * 0.80);
+      const suggested75 = Math.round(listTotal * 0.75);
+      document.getElementById('neg-budget').value = suggested85;
+      document.getElementById('quick-budget-btns').innerHTML = `
+        <button type="button" class="chip-btn" onclick="document.getElementById('neg-budget').value=${suggested85}">85% (${fmtINR(suggested85)})</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('neg-budget').value=${suggested80}">80% (${fmtINR(suggested80)})</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('neg-budget').value=${suggested75}">75% (${fmtINR(suggested75)})</button>
+      `;
+    }
+
+    function closeProductModal() {
+      if (playbackTimer) { clearTimeout(playbackTimer); playbackTimer = null; }
+      document.getElementById('neg-modal').classList.remove('open');
+    }
+
+    async function startCustomerNegotiation() {
+      if (!activeProduct) return;
+      const errEl = document.getElementById('modal-error');
+      errEl.classList.remove('visible');
+
+      const qty = parseInt(document.getElementById('neg-qty').value, 10);
+      const budget = parseFloat(document.getElementById('neg-budget').value);
+      const preference = document.getElementById('neg-preference').value;
+      const customerName = document.getElementById('neg-customer-name').value.trim();
+
+      const btn = document.getElementById('btn-negotiate-ai');
+      btn.disabled = true;
+      btn.innerText = 'Negotiating with AI...';
+      document.getElementById('neg-decision-card').classList.remove('visible');
+      document.getElementById('dec-order-receipt').style.display = 'none';
+
+      try {
+        const res = await apiFetch('/api/shop/negotiations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sku: activeProduct.sku,
+            qty: Number.isNaN(qty) ? 0 : qty,
+            budget: Number.isNaN(budget) ? 0 : budget,
+            preference,
+            customer_name: customerName || 'Guest Shopper',
+          }),
+        });
+        activeNegotiation = res;
+        upsertRecentNegotiation(res);
+        playCustomerTurns(res);
+      } catch (e) {
+        errEl.innerText = e.message;
+        errEl.classList.add('visible');
+      } finally {
+        btn.disabled = activeProduct.stock <= 0;
+        btn.innerText = 'Negotiate with AI';
+      }
+    }
+
+    function playCustomerTurns(neg) {
+      if (playbackTimer) { clearTimeout(playbackTimer); playbackTimer = null; }
+      const feed = document.getElementById('neg-feed');
+      feed.innerHTML = '';
+      const turns = neg.turns || [];
+      let idx = 0;
+
+      function step() {
+        if (idx >= turns.length) {
+          document.getElementById('neg-progress-fill').style.width = '100%';
+          document.getElementById('neg-round-pill').innerText = `${neg.rounds} Rounds`;
+          renderCustomerDecisionCard(neg);
+          return;
+        }
+        const t = turns[idx];
+        const pct = Math.round(((idx + 1) / Math.max(1, turns.length)) * 100);
+        document.getElementById('neg-progress-fill').style.width = pct + '%';
+        document.getElementById('neg-round-pill').innerText = `Round ${t.round}`;
+        document.getElementById('neg-status-sub').innerText = `Live turn ${idx + 1} of ${turns.length}...`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `turn-bubble ${t.speaker === 'buyer' ? 'turn-buyer' : 'turn-seller'}`;
+        const amtBadge = t.amount ? `<span class="num">${fmtINR(t.amount)}</span>` : '';
+        bubble.innerHTML = `
+          <div class="turn-meta">
+            <span>${escapeHtml(t.speaker_label)}</span>
+            <span>Round ${t.round} ${amtBadge}</span>
+          </div>
+          <div>${escapeHtml(t.text)}</div>
+          ${t.explanation ? `<div class="turn-explain">${escapeHtml(t.explanation)}</div>` : ''}
+        `;
+        feed.appendChild(bubble);
+        feed.scrollTop = feed.scrollHeight;
+
+        idx += 1;
+        playbackTimer = setTimeout(step, 340);
+      }
+      step();
+    }
+
+    function renderCustomerDecisionCard(neg) {
+      const card = document.getElementById('neg-decision-card');
+      card.classList.add('visible');
+
+      const title = document.getElementById('dec-title');
+      const sub = document.getElementById('dec-subtitle');
+      const pill = document.getElementById('dec-status-pill');
+      const actionsRow = document.getElementById('dec-actions-row');
+      const receiptEl = document.getElementById('dec-order-receipt');
+
+      document.getElementById('dec-list-total').innerText = fmtINR(neg.list_total);
+
+      if (neg.status === 'deal_proposed') {
+        document.getElementById('neg-status-sub').innerText = 'Negotiated price agreed — awaiting your confirmation.';
+        title.innerText = 'Negotiated Price Proposed (Not Purchased Yet)';
+        title.style.color = 'var(--teal)';
+        sub.innerText = 'Accepting locks in this negotiated agreement; payment and delivery checkout are outside this demo.';
+        pill.innerHTML = '<span class="pill pill-amber">PENDING CONFIRMATION</span>';
+        document.getElementById('dec-final-total').innerText = fmtINR(neg.proposed_total);
+        document.getElementById('dec-savings').innerText = `${fmtINR(neg.savings)} (${neg.savings_pct}%)`;
+        actionsRow.style.display = 'flex';
+        document.getElementById('btn-accept-deal').disabled = false;
+        document.getElementById('btn-reject-deal').disabled = false;
+        receiptEl.style.display = 'none';
+      } else if (neg.status === 'accepted_completed') {
+        document.getElementById('neg-status-sub').innerText = 'Negotiated agreement accepted!';
+        title.innerText = 'Deal Accepted — Price Locked In';
+        title.style.color = 'var(--success)';
+        sub.innerText = 'You accepted the negotiated deal. Payment & delivery processing are not simulated in this environment.';
+        pill.innerHTML = '<span class="pill pill-green">DEAL ACCEPTED</span>';
+        document.getElementById('dec-final-total').innerText = fmtINR(neg.proposed_total);
+        document.getElementById('dec-savings').innerText = `${fmtINR(neg.savings)} (${neg.savings_pct}%)`;
+        actionsRow.style.display = 'none';
+        receiptEl.style.display = 'block';
+        receiptEl.innerHTML = `<strong>Deal Reference:</strong> ${escapeHtml(neg.order_id)} • Negotiated Price: <strong>${fmtINR(neg.proposed_total)}</strong> (Saved ${fmtINR(neg.savings)}). Recorded in the Merchant Dashboard (no payment charged).`;
+      } else if (neg.status === 'rejected_by_customer') {
+        document.getElementById('neg-status-sub').innerText = 'You declined this offer.';
+        title.innerText = 'Offer Declined — No Purchase Made';
+        title.style.color = 'var(--warning)';
+        sub.innerText = 'You chose not to proceed with the proposed price. You may try a different budget anytime.';
+        pill.innerHTML = '<span class="pill pill-amber">REJECTED BY CUSTOMER</span>';
+        document.getElementById('dec-final-total').innerText = fmtINR(neg.proposed_total);
+        document.getElementById('dec-savings').innerText = '-';
+        actionsRow.style.display = 'none';
+        receiptEl.style.display = 'none';
+      } else {
+        document.getElementById('neg-status-sub').innerText = 'No agreement reached within your budget.';
+        title.innerText = 'No Agreement Reached';
+        title.style.color = 'var(--error)';
+        const lowNote = neg.lowest_seller_offer
+          ? ` Lowest compliant seller offer during negotiation was ${fmtINR(neg.lowest_seller_offer)}.`
+          : '';
+        sub.innerText = `Your budget of ${fmtINR(neg.budget)} could not be met within store pricing policy.${lowNote}`;
+        pill.innerHTML = '<span class="pill pill-red">NO DEAL</span>';
+        document.getElementById('dec-final-total').innerText = 'No Deal';
+        document.getElementById('dec-savings').innerText = '₹0';
+        actionsRow.style.display = 'none';
+        receiptEl.style.display = 'none';
+      }
+    }
+
+    async function submitCustomerDecision(decision) {
+      if (!activeNegotiation) return;
+      const errEl = document.getElementById('modal-error');
+      errEl.classList.remove('visible');
+      try {
+        const updated = await apiFetch(`/api/shop/negotiations/${encodeURIComponent(activeNegotiation.negotiation_id)}/decision`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision }),
+        });
+        activeNegotiation = updated;
+        upsertRecentNegotiation(updated);
+        renderCustomerDecisionCard(updated);
+      } catch (e) {
+        errEl.innerText = e.message;
+        errEl.classList.add('visible');
+      }
+    }
+
+    function upsertRecentNegotiation(neg) {
+      const idx = recentNegotiations.findIndex(x => x.negotiation_id === neg.negotiation_id);
+      if (idx >= 0) recentNegotiations[idx] = neg;
+      else recentNegotiations.unshift(neg);
+
+      const sec = document.getElementById('shop-recent-section');
+      sec.style.display = 'block';
+      document.getElementById('shop-recent-count').innerText = recentNegotiations.length;
+      document.getElementById('shop-recent-list').innerHTML = recentNegotiations.map(n => {
+        const item = (n.items && n.items[0]) || {};
+        const badge = n.status === 'accepted_completed'
+          ? '<span class="pill pill-green">Deal Accepted</span>'
+          : (n.status === 'deal_proposed'
+            ? '<span class="pill pill-amber">Pending Confirm</span>'
+            : (n.status === 'rejected_by_customer' ? '<span class="pill pill-amber">Declined</span>' : '<span class="pill pill-red">No Deal</span>'));
+        return `
+          <div class="box-inset" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(item.name || '')}</strong> × ${item.qty || 1}
+              <div style="font-size:12px;color:var(--text-secondary);">ID: ${escapeHtml(n.negotiation_id)} • Budget: ${fmtINR(n.budget)} • Proposed: ${n.proposed_total ? fmtINR(n.proposed_total) : 'None'}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${badge}
+              ${n.order_id ? `<span class="pill pill-teal">${escapeHtml(n.order_id)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.onload = () => {
+      loadProducts();
+    };
+  </script>
+</body>
+</html>

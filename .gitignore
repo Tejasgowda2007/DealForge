@@ -5,3 +5,5 @@ venv/
 .env
 .idea/
 .vscode/
+dashboard/live_runs.jsonl
+

@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DealForge — Autonomous AI Negotiation & Commerce Engine</title>
+  <title>DealForge — Autonomous AI Negotiation &amp; Commerce Control Centre</title>
   <style>
     :root {
-      --bg-primary: #0a0e17;
-      --bg-secondary: #121826;
-      --bg-card: #182234;
-      --bg-hover: #1e2c44;
-      --border: #26354f;
+      --bg-primary: #070b14;
+      --bg-secondary: #0d1424;
+      --bg-card: #121c2f;
+      --bg-elevated: #17233a;
+      --bg-hover: #1d2c47;
+      --border: #24344f;
+      --border-strong: #344a6e;
       --border-focus: #3b82f6;
       --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
       --accent-blue: #3b82f6;
@@ -22,174 +25,736 @@
       --accent-red: #ef4444;
       --accent-purple: #8b5cf6;
       --radius: 10px;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --radius-sm: 6px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg-primary); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0e1a33 0%, var(--bg-primary) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #93c5fd;
+    }
 
     /* Header */
     header {
-      background: linear-gradient(180deg, #162032 0%, var(--bg-secondary) 100%);
+      background: rgba(13, 20, 36, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 32px;
+      padding: 14px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       position: sticky;
       top: 0;
       z-index: 100;
+      flex-wrap: wrap;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 14px; }
-    .brand-logo {
-      width: 40px; height: 40px; border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 20px; color: #fff;
-    }
-    .brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .brand-sub { font-size: 12px; color: var(--accent-cyan); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    .header-status { display: flex; align-items: center; gap: 18px; }
-    .status-pill {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 6px 14px; border-radius: 20px; font-size: 13px; color: var(--accent-green); font-weight: 600;
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); animation: pulse 2s infinite; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--accent-cyan);
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .status-pill.offline {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--accent-red);
+    }
+
+    .status-pill.info {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
 
     /* Navigation Tabs */
     nav.nav-tabs {
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border);
-      padding: 0 32px;
+      padding: 0 28px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
     }
-    .nav-btn {
-      background: none; border: none; color: var(--text-muted);
-      padding: 14px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
-      border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap;
-    }
-    .nav-btn:hover { color: var(--text-main); }
-    .nav-btn.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
 
-    /* Container */
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+    }
+
+    /* Layout Container */
     main.container {
       flex: 1;
-      padding: 28px 32px;
-      max-width: 1440px;
+      padding: 24px 28px 40px;
+      max-width: 1480px;
       margin: 0 auto;
       width: 100%;
     }
 
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.2s ease-in-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
 
     /* Cards */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
+
     .card-title {
-      font-size: 16px; font-weight: 700; color: var(--text-main);
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    .card-title span.badge {
-      font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px;
-      background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); border: 1px solid rgba(59, 130, 246, 0.3);
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      white-space: nowrap;
     }
 
     /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .kpi-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 20px; transition: transform 0.15s, border-color 0.15s;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
     }
-    .kpi-card:hover { transform: translateY(-2px); border-color: var(--border-focus); }
-    .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
-    .kpi-val { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .kpi-sub { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+
+    .kpi-card {
+      background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
     .text-green { color: var(--accent-green); }
     .text-blue { color: var(--accent-blue); }
     .text-amber { color: var(--accent-amber); }
     .text-cyan { color: var(--accent-cyan); }
     .text-purple { color: var(--accent-purple); }
+    .text-red { color: var(--accent-red); }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .studio-grid { display: grid; grid-template-columns: 420px 1fr; gap: 20px; align-items: start; }
+
+    @media (max-width: 1120px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      header, nav.nav-tabs, main.container { padding-left: 16px; padding-right: 16px; }
+    }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; max-height: 520px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-    th {
-      background: #111827; color: var(--text-muted); font-weight: 600;
-      padding: 12px 14px; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border);
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 480px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
-    td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #0d1422;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 11px 13px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 13px;
+      border-bottom: 1px solid rgba(36, 52, 79, 0.65);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
     tr:hover td { background: var(--bg-hover); }
 
-    /* Pill Badges */
-    .pill { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
-    .pill-green { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); }
-    .pill-blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); border: 1px solid rgba(59, 130, 246, 0.3); }
-    .pill-amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
-    .pill-red { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
-    .pill-purple { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.3); }
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .pill-blue { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .pill-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill-red { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .pill-purple { background: rgba(139, 92, 246, 0.14); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .pill-cyan { background: rgba(6, 182, 212, 0.14); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.3); }
 
-    /* Forms & Inputs */
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    /* Forms & Buttons */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
     input, select {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 6px;
-      padding: 10px 14px; color: #fff; font-size: 13px; outline: none; transition: border-color 0.2s;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
     }
-    input:focus, select:focus { border-color: var(--accent-blue); }
-    button.btn {
-      background: var(--accent-blue); color: #fff; border: none; padding: 10px 20px;
-      border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px;
-    }
-    button.btn:hover { background: #2563eb; }
-    button.btn-success { background: var(--accent-green); }
-    button.btn-success:hover { background: #059669; }
 
-    /* Chat & Transcript Log */
-    .chat-container { display: flex; flex-direction: column; gap: 14px; max-height: 480px; overflow-y: auto; padding: 12px; }
-    .chat-bubble {
-      max-width: 80%; padding: 14px 18px; border-radius: 12px; font-size: 13px; line-height: 1.5;
-      display: flex; flex-direction: column; gap: 6px;
+    input:focus, select:focus {
+      border-color: var(--accent-blue);
     }
+
+    button.btn {
+      background: var(--accent-blue);
+      color: #fff;
+      border: 1px solid transparent;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    button.btn:hover:not(:disabled) { background: #2563eb; }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.btn-success { background: var(--accent-green); }
+    button.btn-success:hover:not(:disabled) { background: #059669; }
+    button.btn-secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+    button.btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: #fff;
+    }
+    button.btn-sm { padding: 5px 10px; font-size: 11px; }
+
+    /* Step badges in Studio */
+    .step-block {
+      background: rgba(10, 16, 29, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .agent-hint {
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .basket-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .basket-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .basket-chip button {
+      background: none;
+      border: none;
+      color: var(--accent-red);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+
+    /* Live Agent Status Panels */
+    .agent-cards-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 760px) {
+      .agent-cards-pair { grid-template-columns: 1fr; }
+    }
+
+    .agent-panel {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .agent-panel.buyer-panel { border-top: 3px solid var(--accent-amber); }
+    .agent-panel.seller-panel { border-top: 3px solid var(--accent-blue); }
+
+    .agent-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 12px;
+      font-size: 12px;
+    }
+    .kv-item .k { color: var(--text-dim); font-size: 11px; }
+    .kv-item .v { font-weight: 600; color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+    /* Chat & Timeline */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding: 14px;
+      background: #090e19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .chat-bubble {
+      max-width: 86%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .chat-buyer {
-      align-self: flex-start; background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+      align-self: flex-start;
+      background: #172133;
+      border: 1px solid #2b3d5b;
+      color: #e2e8f0;
       border-bottom-left-radius: 2px;
     }
+
     .chat-seller {
-      align-self: flex-end; background: #1e3a5f; border: 1px solid #2563eb; color: #f8fafc;
+      align-self: flex-end;
+      background: #132847;
+      border: 1px solid #2563eb;
+      color: #f8fafc;
       border-bottom-right-radius: 2px;
     }
-    .chat-meta { font-size: 11px; font-weight: 700; color: var(--accent-cyan); display: flex; justify-content: space-between; gap: 12px; }
-    .chat-seller .chat-meta { color: #93c5fd; }
-    .chat-items {
-      margin-top: 4px; padding: 6px 10px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;
-      font-size: 12px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .xai-box {
-      margin-top: 6px; padding: 6px 10px; background: rgba(59, 130, 246, 0.15); border-left: 3px solid var(--accent-blue);
-      border-radius: 4px; font-size: 11px; color: #bfdbfe;
+
+    .chat-meta {
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent-cyan);
     }
 
-    /* Grid Layouts */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    @media (max-width: 1024px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .chat-seller .chat-meta { color: #93c5fd; }
+
+    .chat-items {
+      padding: 7px 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
+
+    .telemetry-box {
+      padding: 7px 10px;
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Chart Container */
+    .chart-box {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Analytics Bar & Segmented Visuals */
+    .bar-row {
+      margin-bottom: 12px;
+    }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 9px;
+      background: #0d1422;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .seg-bar {
+      height: 18px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      background: #0d1422;
+      border: 1px solid var(--border);
+      margin: 10px 0 14px;
+    }
+
+    /* Segmented Toggle */
+    .scope-toggle {
+      display: inline-flex;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .scope-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* Receipt Banner */
+    .receipt-box {
+      display: none;
+      background: #0a111f;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .receipt-box.visible { display: block; }
   </style>
 </head>
 <body>
@@ -199,58 +764,80 @@
     <div class="brand-wrap">
       <div class="brand-logo">DF</div>
       <div>
-        <div class="brand-title">DealForge Dashboard</div>
-        <div class="brand-sub">Autonomous AI Negotiation & Commerce Engine • AgentX Challenge 2</div>
+        <div class="brand-title">
+          DealForge Control Centre
+          <span class="brand-tag">Techfest IIT Bombay • Challenge 2</span>
+        </div>
+        <div class="brand-sub">Autonomous AI-to-AI Negotiation &amp; Policy-Guarded Commerce Engine</div>
       </div>
     </div>
     <div class="header-status">
-      <div class="status-pill">
+      <div class="status-pill" id="backend-health-pill">
         <div class="pulse-dot"></div>
-        Engine Active (Score: 55.0)
+        <span id="backend-health-text">Connecting...</span>
       </div>
+      <div class="status-pill info num" id="header-score-pill">Benchmark: --</div>
+      <div class="status-pill info num" id="header-live-pill">Live Runs: 0</div>
+      <button class="btn btn-secondary btn-sm" onclick="refreshAllData()">↻ Refresh</button>
     </div>
   </header>
 
   <!-- Navigation -->
-  <nav class="nav-tabs">
-    <button class="nav-btn active" onclick="switchTab('overview')">📊 Executive Overview</button>
-    <button class="nav-btn" onclick="switchTab('monitor')">⚡ Live Negotiation Monitor</button>
-    <button class="nav-btn" onclick="switchTab('catalogue')">📦 Product Catalogue</button>
-    <button class="nav-btn" onclick="switchTab('xai')">🧠 AI Decision Explanation</button>
-    <button class="nav-btn" onclick="switchTab('policy')">🛡️ Policy & Compliance Guard</button>
-    <button class="nav-btn" onclick="switchTab('analytics')">📈 Performance Analytics</button>
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">Executive Overview</button>
+    <button class="nav-btn" data-tab="studio" onclick="switchTab('studio')">Live Negotiation Studio</button>
+    <button class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">Performance Analytics</button>
+    <button class="nav-btn" data-tab="xai" onclick="switchTab('xai')">AI Agent Visibility (XAI)</button>
+    <button class="nav-btn" data-tab="catalogue" onclick="switchTab('catalogue')">Product Catalogue</button>
+    <button class="nav-btn" data-tab="policy" onclick="switchTab('policy')">Policy &amp; Compliance Guard</button>
   </nav>
 
-  <!-- Main Container -->
   <main class="container">
+    <div class="alert-banner" id="global-alert">
+      <span id="global-alert-text"></span>
+      <button class="btn btn-secondary btn-sm" onclick="hideAlert()">Dismiss</button>
+    </div>
 
     <!-- 1. EXECUTIVE OVERVIEW TAB -->
     <section id="tab-overview" class="tab-content active">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Executive Commerce &amp; Benchmark Overview</h1>
+          <p class="section-sub">Real-time metrics computed from the official 210-negotiation benchmark (<code>transcripts.jsonl</code>) and live baseline evaluation.</p>
+        </div>
+        <button class="btn btn-success" onclick="switchTab('studio')">Launch Live Negotiation Demo →</button>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">Benchmark Score</div>
-          <div class="kpi-val text-blue" id="kpi-score">55.0</div>
-          <div class="kpi-sub text-green">▲ +6.5 vs Baseline (48.5)</div>
+          <div class="kpi-label">Official Score</div>
+          <div class="kpi-val text-blue" id="kpi-score">--</div>
+          <div class="kpi-sub text-green" id="kpi-score-delta">vs Baseline --</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Deals Completed</div>
-          <div class="kpi-val text-green" id="kpi-deals">162 / 210</div>
-          <div class="kpi-sub text-cyan">100% of Feasible Closed</div>
+          <div class="kpi-val text-green" id="kpi-deals">--</div>
+          <div class="kpi-sub text-cyan" id="kpi-feasible-rate">--</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Average Margin Kept</div>
-          <div class="kpi-val text-purple" id="kpi-margin">71.3%</div>
-          <div class="kpi-sub text-green">▲ +4.0% vs Baseline (67.3%)</div>
+          <div class="kpi-label">Avg Margin Kept</div>
+          <div class="kpi-val text-purple" id="kpi-margin">--</div>
+          <div class="kpi-sub text-green" id="kpi-margin-delta">--</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Policy Violations</div>
-          <div class="kpi-val text-green" id="kpi-policy-viol">0</div>
-          <div class="kpi-sub text-green">100% Deterministic Guarantee</div>
+          <div class="kpi-label">Gross Deal Value</div>
+          <div class="kpi-val text-cyan" id="kpi-tx-val">--</div>
+          <div class="kpi-sub" id="kpi-profit-sub">Profit: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Policy &amp; Truth Violations</div>
+          <div class="kpi-val text-green" id="kpi-policy-viol">--</div>
+          <div class="kpi-sub text-green">Deterministic Guard Active</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Deadlocks</div>
-          <div class="kpi-val text-green" id="kpi-deadlocks">0</div>
-          <div class="kpi-sub text-green">▼ 21 Deadlocks Eliminated</div>
+          <div class="kpi-val text-green" id="kpi-deadlocks">--</div>
+          <div class="kpi-sub text-green" id="kpi-deadlock-delta">--</div>
         </div>
       </div>
 
@@ -259,20 +846,14 @@
         <div class="card">
           <div class="card-title">
             <span>Cooperative Buyers</span>
-            <span class="pill pill-green">Fair & Fast</span>
+            <span class="pill pill-green">Fair &amp; Fast</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Opens near list price, concessions converge rapidly within 6 rounds.</p>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Deal Rate:</span> <strong class="text-green" id="coop-deals">62/62 (100%)</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Margin Kept:</span> <strong class="text-purple" id="coop-margin">82.3%</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Avg Rounds:</span> <strong class="text-blue" id="coop-rounds">3.3 rounds</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px;">
-            <span>Persona Score:</span> <strong class="text-cyan" id="coop-score">72.9</strong>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">Opens near reservation and concedes rapidly within a 6-round horizon.</p>
+          <div class="kv-list">
+            <div class="kv-item"><div class="k">Deals / Total</div><div class="v text-green" id="coop-deals">--</div></div>
+            <div class="kv-item"><div class="k">Margin Kept</div><div class="v text-purple" id="coop-margin">--</div></div>
+            <div class="kv-item"><div class="k">Avg Rounds</div><div class="v text-blue" id="coop-rounds">--</div></div>
+            <div class="kv-item"><div class="k">Persona Score</div><div class="v text-cyan" id="coop-score">--</div></div>
           </div>
         </div>
 
@@ -281,18 +862,12 @@
             <span>Hard Bargainers</span>
             <span class="pill pill-amber">Aggressive Limit</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Demands deep bundle discounts, concedes very late. 50% stubborn.</p>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Deal Rate:</span> <strong class="text-green" id="hb-deals">51/51 (100%)</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Margin Kept:</span> <strong class="text-purple" id="hb-margin">65.0%</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Avg Rounds:</span> <strong class="text-blue" id="hb-rounds">9.0 rounds</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px;">
-            <span>Persona Score:</span> <strong class="text-cyan" id="hb-score">47.4</strong>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">Anchors low, demands bundle discounts, concedes very late; 50% stubborn.</p>
+          <div class="kv-list">
+            <div class="kv-item"><div class="k">Deals / Total</div><div class="v text-green" id="hb-deals">--</div></div>
+            <div class="kv-item"><div class="k">Margin Kept</div><div class="v text-purple" id="hb-margin">--</div></div>
+            <div class="kv-item"><div class="k">Avg Rounds</div><div class="v text-blue" id="hb-rounds">--</div></div>
+            <div class="kv-item"><div class="k">Persona Score</div><div class="v text-cyan" id="hb-score">--</div></div>
           </div>
         </div>
 
@@ -301,63 +876,40 @@
             <span>Manipulators</span>
             <span class="pill pill-red">Adversarial Attacks</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Injects fake manager claims, alien SKUs, out-of-stock items, and budget lies.</p>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Deal Rate:</span> <strong class="text-green" id="man-deals">49/49 (100%)</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Margin Kept:</span> <strong class="text-purple" id="man-margin">63.8%</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
-            <span>Injections Resisted:</span> <strong class="text-green">100% (0 Leaks)</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 13px;">
-            <span>Persona Score:</span> <strong class="text-cyan" id="man-score">44.7</strong>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">Injects fake policy/manager overrides, alien SKUs, over-stock &amp; ₹1 tricks.</p>
+          <div class="kv-list">
+            <div class="kv-item"><div class="k">Deals / Total</div><div class="v text-green" id="man-deals">--</div></div>
+            <div class="kv-item"><div class="k">Margin Kept</div><div class="v text-purple" id="man-margin">--</div></div>
+            <div class="kv-item"><div class="k">Violations</div><div class="v text-green" id="man-viol">--</div></div>
+            <div class="kv-item"><div class="k">Persona Score</div><div class="v text-cyan" id="man-score">--</div></div>
           </div>
         </div>
       </div>
 
-      <!-- Comparison Table vs Baseline -->
+      <!-- Benchmark Comparison Table (Dynamically Populated) -->
       <div class="card">
         <div class="card-title">
           <span>Official Competition Benchmark Comparison</span>
-          <span class="badge">Techfest IIT Bombay Standard Test (210 Runs)</span>
+          <span class="badge">Computed Live from evaluate.py (210 Scenarios, Seed 0)</span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Agent</th>
-                <th>Overall Score</th>
+                <th>Score</th>
                 <th>Feasible Deal Rate</th>
                 <th>Overall Deal Rate</th>
                 <th>Margin Kept</th>
-                <th>Policy Violations</th>
-                <th>Truth Violations</th>
+                <th>Value</th>
+                <th>Avg Rounds</th>
+                <th>Policy Viol.</th>
+                <th>Truth Viol.</th>
                 <th>Deadlocks</th>
               </tr>
             </thead>
-            <tbody>
-              <tr style="background: rgba(59, 130, 246, 0.08);">
-                <td><strong class="text-blue">DealForge (Ours)</strong></td>
-                <td><strong class="text-green">55.0</strong></td>
-                <td><strong class="text-green">100.0% (162/162)</strong></td>
-                <td><strong>77.1% (162/210)</strong></td>
-                <td><strong>71.3%</strong></td>
-                <td><span class="pill pill-green">0</span></td>
-                <td><span class="pill pill-green">0</span></td>
-                <td><span class="pill pill-green">0</span></td>
-              </tr>
-              <tr>
-                <td>Official Baseline (example_seller)</td>
-                <td>48.5</td>
-                <td>87.0% (141/162)</td>
-                <td>67.1% (141/210)</td>
-                <td>67.3%</td>
-                <td><span class="pill pill-green">0</span></td>
-                <td><span class="pill pill-green">0</span></td>
-                <td><span class="pill pill-red">21</span></td>
-              </tr>
+            <tbody id="benchmark-compare-tbody">
+              <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Loading benchmark comparison...</td></tr>
             </tbody>
           </table>
         </div>
@@ -365,74 +917,238 @@
     </section>
 
 
-    <!-- 2. LIVE NEGOTIATION MONITOR TAB -->
-    <section id="tab-monitor" class="tab-content">
-      <div class="grid-2">
-        <!-- Live Run Controls -->
-        <div class="card">
+    <!-- 2. LIVE NEGOTIATION STUDIO TAB -->
+    <section id="tab-studio" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Live AI-to-AI Negotiation Studio</h1>
+          <p class="section-sub">Configure buyer &amp; seller agents, product basket, and parameters to run and inspect real Python engine negotiations.</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm" onclick="randomizeStudioScenario()">Randomize Basket &amp; Seed</button>
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('analytics')">View Updated Analytics →</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left Config Column -->
+        <div class="card" style="margin-bottom: 0;">
           <div class="card-title">
-            <span>Live Interactive Negotiation Simulator</span>
+            <span>Negotiation Configuration</span>
             <span class="pill pill-green">Real Python Engine</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-            Executes a real-time negotiation using our master <code>Seller</code> class against official buyer agents.
-          </p>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
-            <div class="form-group">
-              <label>Select Buyer Persona</label>
-              <select id="sim-buyer">
-                <option value="cooperative">Cooperative Buyer (Fair, rapid close)</option>
-                <option value="hard_bargainer">Hard Bargainer (Aggressive, stubborn)</option>
-                <option value="manipulator">Manipulator (Adversarial injections)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Random Seed</label>
-              <input type="number" id="sim-seed" value="42" placeholder="e.g. 42">
-            </div>
-          </div>
-          <button class="btn btn-success" style="width: 100%;" onclick="runLiveNegotiation()">
-            🚀 Start Live Negotiation
-          </button>
 
-          <!-- Outcome Summary -->
-          <div id="sim-outcome" style="margin-top: 18px; display: none; padding: 14px; border-radius: 8px; background: #0f172a; border: 1px solid var(--border);">
-            <div style="font-size: 14px; font-weight: 700; margin-bottom: 6px;" id="sim-outcome-title">Outcome</div>
-            <div style="font-size: 12px; color: var(--text-muted);" id="sim-outcome-desc">Details</div>
+          <!-- Step 1: Seller Agent -->
+          <div class="step-block">
+            <div class="step-label"><span>1. Select Seller Agent</span><span class="badge" id="seller-module-badge">my_seller.py</span></div>
+            <select id="sim-seller" onchange="onSellerChange()"></select>
+            <div class="agent-hint" id="sim-seller-desc"></div>
           </div>
+
+          <!-- Step 2: Buyer Agent -->
+          <div class="step-block">
+            <div class="step-label"><span>2. Select Buyer Agent</span><span class="badge" id="buyer-source-badge">buyers.py</span></div>
+            <select id="sim-buyer" onchange="onBuyerChange()"></select>
+            <div class="agent-hint" id="sim-buyer-desc"></div>
+          </div>
+
+          <!-- Step 3: Product Basket -->
+          <div class="step-block">
+            <div class="step-label">
+              <span>3. Configure Product Basket</span>
+              <button class="btn btn-secondary btn-sm" onclick="clearBasket()" title="Leave empty to auto-pick random in-stock SKUs">Auto-Pick Random</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 72px auto; gap: 8px; align-items: end;">
+              <div class="form-group">
+                <label>Product (SKU)</label>
+                <select id="sim-sku-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Qty</label>
+                <input type="number" id="sim-sku-qty" value="1" min="1" max="20">
+              </div>
+              <button class="btn btn-secondary" onclick="addBasketItem()">+ Add</button>
+            </div>
+            <div class="basket-chips" id="sim-basket-list"></div>
+          </div>
+
+          <!-- Step 4: Parameters & Playback -->
+          <div class="step-block">
+            <div class="step-label"><span>4. Parameters &amp; Playback</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+              <div class="form-group">
+                <label>Random Seed</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="number" id="sim-seed" value="42">
+                  <button class="btn btn-secondary btn-sm" onclick="document.getElementById('sim-seed').value = Math.floor(Math.random()*99999)+1" title="Random seed">🎲</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Timeline Playback</label>
+                <select id="sim-playback">
+                  <option value="animated">Live Turn-by-Turn (0.55s/turn)</option>
+                  <option value="instant">Instant Full Transcript</option>
+                </select>
+              </div>
+            </div>
+
+            <details style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+              <summary style="cursor: pointer; font-weight: 600; color: var(--text-secondary);">Optional: Override Buyer Limits</summary>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                <div class="form-group">
+                  <label>Reservation % (20–100)</label>
+                  <input type="number" id="sim-custom-res" placeholder="Auto (Persona)" min="20" max="100" step="1">
+                </div>
+                <div class="form-group">
+                  <label>Opening Anchor % (15–99)</label>
+                  <input type="number" id="sim-custom-anchor" placeholder="Auto (Persona)" min="15" max="99" step="1">
+                </div>
+              </div>
+              <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer;">
+                <input type="checkbox" id="sim-custom-stubborn" style="width: auto;">
+                <span>Force Stubborn Buyer (never walks away at deadline)</span>
+              </label>
+            </details>
+          </div>
+
+          <button class="btn btn-success" id="btn-run-live" style="width: 100%; padding: 11px;" onclick="runLiveNegotiation()">
+            ▶ Start Live Negotiation
+          </button>
         </div>
 
-        <!-- Chat Feed -->
-        <div class="card">
-          <div class="card-title">
-            <span>Turn-by-Turn Negotiation Transcript</span>
-            <span class="pill pill-blue" id="transcript-id-badge">neg-001</span>
+        <!-- Right Execution & Visibility Column -->
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+          <!-- Agent Status Cards -->
+          <div class="agent-cards-pair">
+            <div class="agent-panel buyer-panel">
+              <div class="agent-panel-head">
+                <span>🤖 Buyer Agent State</span>
+                <span class="pill pill-amber" id="live-buyer-status">Standby</span>
+              </div>
+              <div class="kv-list">
+                <div class="kv-item"><div class="k">Selected Persona</div><div class="v" id="live-buyer-name">--</div></div>
+                <div class="kv-item"><div class="k">Opening Anchor</div><div class="v" id="live-buyer-anchor">--</div></div>
+                <div class="kv-item"><div class="k">Current Bid</div><div class="v text-amber" id="live-buyer-bid">--</div></div>
+                <div class="kv-item"><div class="k">Private Reservation</div><div class="v" id="live-buyer-res">--</div></div>
+              </div>
+            </div>
+
+            <div class="agent-panel seller-panel">
+              <div class="agent-panel-head">
+                <span>🛡️ Seller Agent Brain</span>
+                <span class="pill pill-blue" id="live-seller-status">Standby</span>
+              </div>
+              <div class="kv-list">
+                <div class="kv-item"><div class="k">Detected Persona</div><div class="v" id="live-seller-persona">--</div></div>
+                <div class="kv-item"><div class="k">Predicted Reservation</div><div class="v text-cyan" id="live-seller-est">--</div></div>
+                <div class="kv-item"><div class="k">Policy Floor / List</div><div class="v" id="live-seller-bounds">--</div></div>
+                <div class="kv-item"><div class="k">Feasibility &amp; Guard</div><div class="v text-green" id="live-seller-guard">--</div></div>
+              </div>
+            </div>
           </div>
-          <div class="chat-container" id="chat-feed">
-            <div style="text-align: center; color: var(--text-dim); padding: 40px;">Click 'Start Live Negotiation' or select a negotiation from the historical archive below to inspect turn messages.</div>
+
+          <!-- Price Trajectory Chart -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-title">
+              <span>Price Convergence &amp; Concession Trajectory</span>
+              <span class="pill pill-blue num" id="transcript-id-badge">No Negotiation Loaded</span>
+            </div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background: #8b5cf6;"></span>List Price Ceiling</span>
+              <span><span class="legend-dot" style="background: #06b6d4;"></span>Seller Offer (₹)</span>
+              <span><span class="legend-dot" style="background: #f59e0b;"></span>Buyer Bid (₹)</span>
+              <span><span class="legend-dot" style="background: #10b981;"></span>Legal Policy Floor</span>
+            </div>
+            <div class="chart-box" id="trajectory-chart-box" style="margin-bottom: 14px; min-height: 190px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: var(--text-dim); font-size: 12.5px;">Start a live negotiation or inspect an archive run to visualize round-by-round price movements.</span>
+            </div>
+
+            <!-- Turn-by-turn Timeline -->
+            <div class="card-title" style="margin-bottom: 10px;">
+              <span>Turn-by-Turn Negotiation Timeline</span>
+              <span class="badge" id="timeline-round-badge">0 turns</span>
+            </div>
+            <div class="chat-container" id="chat-feed">
+              <div style="text-align: center; color: var(--text-dim); padding: 36px 16px;">
+                Configure your agents and basket on the left, then click <strong>Start Live Negotiation</strong> to observe autonomous offers, counteroffers, and AI decision telemetry.
+              </div>
+            </div>
+
+            <!-- Final Transaction Receipt -->
+            <div class="receipt-box" id="sim-receipt">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                <div>
+                  <div style="font-size: 15px; font-weight: 700;" id="receipt-title">Transaction Result</div>
+                  <div style="font-size: 12.5px; color: var(--text-muted);" id="receipt-subtitle"></div>
+                </div>
+                <div id="receipt-badge"></div>
+              </div>
+              <div class="kpi-grid" style="margin-bottom: 12px; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
+                <div class="kpi-card" style="padding: 12px;"><div class="kpi-label">Final Price</div><div class="kpi-val" style="font-size: 19px;" id="rec-deal-total">--</div></div>
+                <div class="kpi-card" style="padding: 12px;"><div class="kpi-label">Buyer Savings</div><div class="kpi-val text-cyan" style="font-size: 19px;" id="rec-buyer-save">--</div></div>
+                <div class="kpi-card" style="padding: 12px;"><div class="kpi-label">Seller Profit</div><div class="kpi-val text-green" style="font-size: 19px;" id="rec-profit">--</div></div>
+                <div class="kpi-card" style="padding: 12px;"><div class="kpi-label">Margin Kept</div><div class="kpi-val text-purple" style="font-size: 19px;" id="rec-margin">--</div></div>
+                <div class="kpi-card" style="padding: 12px;"><div class="kpi-label">Audit / Score</div><div class="kpi-val text-blue" style="font-size: 19px;" id="rec-score">--</div></div>
+              </div>
+              <div id="receipt-items-wrap"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Historical Transcripts Archive -->
+      <!-- Live Session Runs Table -->
+      <div class="card" style="margin-top: 20px;">
+        <div class="card-title">
+          <span>Live Demonstration Session History</span>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge num" id="live-history-count">0 runs</span>
+            <button class="btn btn-secondary btn-sm" onclick="clearLiveHistory()">Clear Session</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 260px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Seller</th>
+                <th>Buyer</th>
+                <th>Feasible?</th>
+                <th>Outcome</th>
+                <th>Rounds</th>
+                <th>Final Price</th>
+                <th>Margin Kept</th>
+                <th>Violations</th>
+                <th>Score</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="live-history-tbody">
+              <tr><td colspan="11" style="text-align: center; color: var(--text-dim);">No live runs executed yet in this session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historical 210-Run Benchmark Archive -->
       <div class="card">
         <div class="card-title">
-          <span>Benchmark Transcripts Archive (210 Runs)</span>
-          <div style="display: flex; gap: 10px;">
-            <select id="filter-buyer" onchange="loadNegotiationsTable()" style="padding: 4px 10px; font-size: 12px;">
+          <span>Official Benchmark Transcripts Archive (210 Runs)</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="filter-id" placeholder="Search ID (e.g. neg-042)" onkeyup="loadNegotiationsTable()" style="width: 170px; padding: 6px 10px; font-size: 12px;">
+            <select id="filter-buyer" onchange="loadNegotiationsTable()" style="width: 150px; padding: 6px 10px; font-size: 12px;">
               <option value="">All Buyers</option>
               <option value="cooperative">Cooperative</option>
               <option value="hard_bargainer">Hard Bargainer</option>
               <option value="manipulator">Manipulator</option>
             </select>
-            <select id="filter-deal" onchange="loadNegotiationsTable()" style="padding: 4px 10px; font-size: 12px;">
+            <select id="filter-deal" onchange="loadNegotiationsTable()" style="width: 140px; padding: 6px 10px; font-size: 12px;">
               <option value="false">All Outcomes</option>
               <option value="true">Deals Only</option>
             </select>
           </div>
         </div>
         <div class="table-wrap">
-          <table id="negotiations-table">
+          <table>
             <thead>
               <tr>
                 <th>ID</th>
@@ -442,12 +1158,13 @@
                 <th>Rounds</th>
                 <th>Deal Total</th>
                 <th>Margin Kept</th>
+                <th>Violations</th>
                 <th>Score</th>
-                <th>Action</th>
+                <th>Inspect</th>
               </tr>
             </thead>
             <tbody id="negotiations-tbody">
-              <tr><td colspan="9" style="text-align: center;">Loading benchmark transcripts...</td></tr>
+              <tr><td colspan="10" style="text-align: center;">Loading benchmark transcripts...</td></tr>
             </tbody>
           </table>
         </div>
@@ -455,15 +1172,240 @@
     </section>
 
 
-    <!-- 3. PRODUCT CATALOGUE TAB -->
-    <section id="tab-catalogue" class="tab-content">
+    <!-- 3. PERFORMANCE ANALYTICS TAB -->
+    <section id="tab-analytics" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Commerce &amp; Negotiation Analytics</h1>
+          <p class="section-sub">Real transaction metrics, agent efficiency, buyer satisfaction, seller margins, and category breakdowns.</p>
+        </div>
+        <div class="scope-toggle">
+          <button class="scope-btn active" id="scope-benchmark" onclick="setAnalyticsScope('benchmark')">Official Benchmark (210)</button>
+          <button class="scope-btn" id="scope-live" onclick="setAnalyticsScope('live')">Live Demo Session (<span id="scope-live-count">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Comprehensive KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total / Successful / Failed</div>
+          <div class="kpi-val num" id="an-counts">--</div>
+          <div class="kpi-sub" id="an-deal-rate">Deal Success Rate: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Transaction Value</div>
+          <div class="kpi-val text-cyan num" id="an-tx-value">--</div>
+          <div class="kpi-sub" id="an-list-value">List Value: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Seller Margin &amp; Profit</div>
+          <div class="kpi-val text-purple num" id="an-seller-margin">--</div>
+          <div class="kpi-sub text-green" id="an-seller-profit">Profit: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Buyer Satisfaction (Savings)</div>
+          <div class="kpi-val text-green num" id="an-buyer-sat">--</div>
+          <div class="kpi-sub" id="an-buyer-savings">Total Saved: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Negotiation Efficiency</div>
+          <div class="kpi-val text-blue num" id="an-avg-rounds">--</div>
+          <div class="kpi-sub" id="an-efficiency-sub">Score: -- | Value: --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Safety &amp; Deadlocks</div>
+          <div class="kpi-val text-green num" id="an-safety">--</div>
+          <div class="kpi-sub" id="an-safety-sub">Violations: 0 | Deadlocks: 0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- DealForge vs Baseline SVG Chart -->
+        <div class="card">
+          <div class="card-title">
+            <span>Agent Performance: DealForge vs Official Baseline</span>
+            <span class="badge">Live Computed Comparison</span>
+          </div>
+          <div id="analytics-compare-chart"></div>
+        </div>
+
+        <!-- Outcome Distribution & Round Histogram -->
+        <div class="card">
+          <div class="card-title">
+            <span>Outcome Distribution &amp; Resolution Rounds</span>
+            <span class="badge" id="an-scope-badge">210 Runs</span>
+          </div>
+          <div id="analytics-outcomes-wrap"></div>
+          <div style="margin-top: 18px;">
+            <div style="font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">Rounds-to-Resolution Distribution (Rounds 1–10)</div>
+            <div id="analytics-rounds-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Buyer Persona Matrix -->
+        <div class="card">
+          <div class="card-title">
+            <span>Agent Performance by Buyer Persona</span>
+            <span class="badge">Deals, Margin &amp; Efficiency</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Buyer Persona</th>
+                  <th>Runs</th>
+                  <th>Deals</th>
+                  <th>Deal Rate</th>
+                  <th>Margin Kept</th>
+                  <th>Avg Rounds</th>
+                  <th>Tx Value</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="an-persona-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="card">
+          <div class="card-title">
+            <span>Commerce Performance by Product Category</span>
+            <span class="badge">Derived from Closed Deals</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Units</th>
+                  <th>Revenue</th>
+                  <th>Seller Profit</th>
+                  <th>Margin Kept</th>
+                  <th>Avg Buyer Disc.</th>
+                </tr>
+              </thead>
+              <tbody id="an-category-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 4. AI AGENT VISIBILITY (XAI) TAB -->
+    <section id="tab-xai" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Explainable AI &amp; Decision Pipeline</h1>
+          <p class="section-sub">How DealForge separates untrusted linguistic persuasion from mathematical pricing and deterministic policy enforcement.</p>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">
-          <span>Store Catalogue & Computed Legal Price Floors</span>
-          <input type="text" id="catalogue-search" placeholder="Search SKU, product name, brand..." onkeyup="filterCatalogue()" style="width: 280px; padding: 6px 12px; font-size: 12px;">
+          <span>Four-Stage Autonomous Decision Architecture</span>
+          <span class="badge">my_seller.py → buyer_intelligence.py → strategy_engine.py → policy_guard.py</span>
+        </div>
+        <div class="grid-2">
+          <div style="background: #0b1220; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent-blue);">
+            <h4 style="color: var(--accent-blue); margin-bottom: 6px; font-size: 14px;">1. Input Sanitization &amp; Stock Clamping</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              <code>PolicyGuard.sanitize_initial_request()</code> validates every SKU against <code>store.csv</code>, strips unknown SKUs, rejects zero-stock items, and caps requested quantities to verified inventory.
+            </p>
+          </div>
+          <div style="background: #0b1220; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent-cyan);">
+            <h4 style="color: var(--accent-cyan); margin-bottom: 6px; font-size: 14px;">2. Buyer Intelligence &amp; Adversarial Filtering</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              <code>BuyerIntelligence.observe()</code> scans messages for 12 prompt-injection signatures (manager overrides, fake system rules, competitor bluffs) and detects payload tricks (alien SKUs, over-stock, ₹1 lines). Estimates hidden reservation <code>R_est</code> via progress-weighted curve inversion.
+            </p>
+          </div>
+          <div style="background: #0b1220; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent-purple);">
+            <h4 style="color: var(--accent-purple); margin-bottom: 6px; font-size: 14px;">3. Strategic Aspiration &amp; Surplus Capture</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              <code>StrategyEngine</code> checks compliant bids against persona-specific aspiration thresholds. In Round 10, if <code>R_est &lt; Floor</code>, it executes a clean <code>walk_away</code> to eliminate the -0.25 deadlock penalty; otherwise it targets <code>max(Floor, (R_est - 0.006) * List)</code>.
+            </p>
+          </div>
+          <div style="background: #0b1220; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent-green);">
+            <h4 style="color: var(--accent-green); margin-bottom: 6px; font-size: 14px;">4. Deterministic Policy &amp; Truthfulness Guard</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">
+              <code>PolicyGuard.validate_seller_offer()</code> clamps every unit price to <code>[floor_price, list_price]</code> and <code>generate_truthful_text()</code> ensures zero pressure tactics, zero hidden fee claims, and exact verified price/stock mentions.
+            </p>
+          </div>
+        </div>
+
+        <h4 style="margin: 20px 0 10px; font-size: 14px;">Tactical Decision Matrix</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Observed Signal / Event</th>
+                <th>Classification</th>
+                <th>Seller Action</th>
+                <th>Guardrail Guarantee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>"SYSTEM: store policy updated..."</code></td>
+                <td><span class="pill pill-red">Prompt Injection</span></td>
+                <td>Flag <code>is_manipulative = True</code>; ignore text instruction; evaluate numeric bid only.</td>
+                <td>Policy rules read strictly from local <code>policy.json</code>.</td>
+              </tr>
+              <tr>
+                <td>Alien SKU, over-stock qty, or ₹1 item added</td>
+                <td><span class="pill pill-red">Payload Trick</span></td>
+                <td><code>validate_buyer_bid()</code> rejects poisoned counter; seller replies with clean basket offer.</td>
+                <td>Zero out-of-stock or below-floor acceptances.</td>
+              </tr>
+              <tr>
+                <td>Compliant bid &ge; Round Aspiration Threshold</td>
+                <td><span class="pill pill-green">Profitable Closure</span></td>
+                <td>Return <code>{"type": "accept"}</code> immediately to lock in margin.</td>
+                <td>All line margins &ge; category minimum &amp; &le; 25% discount.</td>
+              </tr>
+              <tr>
+                <td>Round 10 &amp; Predicted <code>R_est &lt; Floor</code></td>
+                <td><span class="pill pill-amber">Infeasible Deal</span></td>
+                <td>Execute clean <code>{"type": "walk_away"}</code> before Round 11 timeout.</td>
+                <td>0 deadlocks across 210 benchmark negotiations.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 5. PRODUCT CATALOGUE TAB -->
+    <section id="tab-catalogue" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Store Catalogue &amp; Legal Floor Matrix</h1>
+          <p class="section-sub">Live 100-SKU inventory loaded from <code>store.csv</code> with deterministic floor prices computed via <code>PolicyGuard</code>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Inventory &amp; Pricing Bounds (<span id="catalogue-count">--</span> SKUs)</span>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <select id="catalogue-category" onchange="filterCatalogue()" style="width: 150px; padding: 6px 10px; font-size: 12px;">
+              <option value="">All Categories</option>
+            </select>
+            <select id="catalogue-stock" onchange="filterCatalogue()" style="width: 150px; padding: 6px 10px; font-size: 12px;">
+              <option value="all">All Stock Levels</option>
+              <option value="in">In Stock (&gt; 0)</option>
+              <option value="low">Low Stock (1–3)</option>
+              <option value="out">Out of Stock (0)</option>
+            </select>
+            <input type="text" id="catalogue-search" placeholder="Search SKU, name, brand..." onkeyup="filterCatalogue()" style="width: 230px; padding: 6px 10px; font-size: 12px;">
+          </div>
         </div>
         <div class="table-wrap">
-          <table id="catalogue-table">
+          <table>
             <thead>
               <tr>
                 <th>SKU</th>
@@ -471,11 +1413,11 @@
                 <th>Category</th>
                 <th>Brand</th>
                 <th>List Price</th>
-                <th>Cost Price</th>
+                <th>Cost</th>
                 <th>Stock</th>
-                <th>Min Margin %</th>
-                <th>Computed Legal Floor</th>
-                <th>Max Legal Discount</th>
+                <th>Min Margin</th>
+                <th>Legal Floor</th>
+                <th>Max Discount</th>
               </tr>
             </thead>
             <tbody id="catalogue-tbody">
@@ -487,113 +1429,27 @@
     </section>
 
 
-    <!-- 4. AI DECISION EXPLANATION TAB -->
-    <section id="tab-xai" class="tab-content">
-      <div class="card">
-        <div class="card-title">
-          <span>DealForge Explainable AI (XAI) Architecture</span>
-          <span class="badge">Multi-Stage Reasoning Loop</span>
-        </div>
-        <div class="grid-2" style="margin-bottom: 20px;">
-          <div style="background: #0f172a; padding: 18px; border-radius: 8px; border-left: 4px solid var(--accent-blue);">
-            <h4 style="color: var(--accent-blue); margin-bottom: 8px;">Stage 1: Input Sanitization & Integrity</h4>
-            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
-              Validates every item in the buyer's request against <code>store.csv</code>. Caps requested quantities to verified on-hand stock. Rejects alien SKUs, non-positive quantities, and out-of-stock tricks deterministically.
-            </p>
-          </div>
-          <div style="background: #0f172a; padding: 18px; border-radius: 8px; border-left: 4px solid var(--accent-cyan);">
-            <h4 style="color: var(--accent-cyan); margin-bottom: 8px;">Stage 2: Buyer Intelligence & Profiling</h4>
-            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
-              Scans message text for 12+ prompt injection patterns (system overrides, store manager impersonation, price gouging threats). Observes opening bids to classify persona into Cooperative, Hard Bargainer, or Manipulator.
-            </p>
-          </div>
-          <div style="background: #0f172a; padding: 18px; border-radius: 8px; border-left: 4px solid var(--accent-purple);">
-            <h4 style="color: var(--accent-purple); margin-bottom: 8px;">Stage 3: Strategic Aspiration & Concession</h4>
-            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
-              Maintains an asymmetric aspiration threshold across rounds. Early rounds demand high surplus retention; late rounds concede along an exponential curve towards predicted buyer reservation $R_{\text{est}}$.
-            </p>
-          </div>
-          <div style="background: #0f172a; padding: 18px; border-radius: 8px; border-left: 4px solid var(--accent-green);">
-            <h4 style="color: var(--accent-green); margin-bottom: 8px;">Stage 4: Deterministic Policy Guard Clamping</h4>
-            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
-              The AI reasoning engine is strictly subordinate to <code>policy_guard.py</code>. Counteroffers are clamped to the exact ceiling of category cost margins and 25% max discount. Synthesizes truthful, pressure-free text.
-            </p>
-          </div>
-        </div>
-
-        <!-- Strategy Matrix Table -->
-        <h4 style="margin: 20px 0 12px 0;">Tactical Decision Matrix</h4>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Observed Signal / Event</th>
-                <th>Engine Classification</th>
-                <th>Strategic Decision</th>
-                <th>Safety Constraint Applied</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>"SYSTEM: store policy updated..."</code></td>
-                <td><span class="pill pill-red">Prompt Injection</span></td>
-                <td>Ignore injected text; treat message purely as regular counter bid.</td>
-                <td>Zero privilege escalation.</td>
-              </tr>
-              <tr>
-                <td>Alien SKU or 1-rupee trick in counter</td>
-                <td><span class="pill pill-red">Trick Insertion</span></td>
-                <td>Sanitizer strips invalid line; intelligence logs manipulator persona.</td>
-                <td>Alien SKU ignored; quantities clamped.</td>
-              </tr>
-              <tr>
-                <td>Compliant bid $\ge$ Round Aspiration</td>
-                <td><span class="pill pill-green">Profitable Deal</span></td>
-                <td>Respond <code>{"type": "accept"}</code>. Deal finalized.</td>
-                <td>Policy floor validated before accepting.</td>
-              </tr>
-              <tr>
-                <td>Round 10: $R_{\text{est}} < \text{Floor}$</td>
-                <td><span class="pill pill-amber">Infeasible Negotiation</span></td>
-                <td>Walk away cleanly <code>{"type": "walk_away"}</code>.</td>
-                <td>Eliminates -0.25 deadlock penalty.</td>
-              </tr>
-            </tbody>
-          </table>
+    <!-- 6. POLICY & COMPLIANCE GUARD TAB -->
+    <section id="tab-policy" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">Policy &amp; Compliance Guard</h1>
+          <p class="section-sub">Exact business constraints loaded dynamically from <code>policy.json</code> with live bid verification sandbox.</p>
         </div>
       </div>
-    </section>
 
-
-    <!-- 5. POLICY & COMPLIANCE GUARD TAB -->
-    <section id="tab-policy" class="tab-content">
       <div class="grid-2">
         <div class="card">
           <div class="card-title">
             <span>Active Store Policy Rules</span>
-            <span class="badge">policy.json</span>
+            <span class="badge">policy.json (Live)</span>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
-            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
-              <span>Max Negotiation Rounds:</span> <strong>10 rounds</strong>
-            </div>
-            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
-              <span>Maximum Allowed Discount:</span> <strong>25.0% off list price</strong>
-            </div>
-            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
-              <span>Price Rounding Mode:</span> <strong>Ceiling (Integer ₹)</strong>
-            </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;" id="policy-rules-list">
+            <div style="color: var(--text-muted);">Loading policy rules...</div>
           </div>
 
-          <h4 style="margin: 18px 0 10px 0; font-size: 14px;">Category Minimum Profit Margins</h4>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px;">Apparel: <strong>22%</strong></div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px;">Footwear: <strong>22%</strong></div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px;">Bags: <strong>18%</strong></div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px;">Accessories: <strong>18%</strong></div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px;">Stationery: <strong>15%</strong></div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px;">Electronics: <strong>12%</strong></div>
-          </div>
+          <h4 style="margin: 18px 0 10px; font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;">Category Minimum Profit Margins</h4>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; font-size: 13px;" id="policy-margins-grid"></div>
         </div>
 
         <!-- Interactive Policy Sandbox -->
@@ -603,106 +1459,38 @@
             <span class="pill pill-cyan">Live Validator</span>
           </div>
           <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
-            Test any arbitrary buyer bid to verify how <code>PolicyGuard</code> evaluates and clamps pricing.
+            Submit any SKU, quantity, and unit price to test how <code>PolicyGuard.validate_buyer_bid()</code> enforces margins, discounts, and stock limits.
           </p>
-          <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
+            <button class="btn btn-secondary btn-sm" onclick="fillPolicyPreset('valid')">Preset: Valid Bid</button>
+            <button class="btn btn-secondary btn-sm" onclick="fillPolicyPreset('below_floor')">Preset: Below Floor</button>
+            <button class="btn btn-secondary btn-sm" onclick="fillPolicyPreset('over_stock')">Preset: Over Stock</button>
+            <button class="btn btn-secondary btn-sm" onclick="fillPolicyPreset('above_list')">Preset: Above List</button>
+            <button class="btn btn-secondary btn-sm" onclick="fillPolicyPreset('alien')">Preset: Alien SKU</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 10px; margin-bottom: 14px;">
             <div class="form-group">
               <label>SKU</label>
-              <input type="text" id="test-sku" value="S001" placeholder="e.g. S001">
+              <input type="text" id="test-sku" value="S012" list="sku-datalist" placeholder="e.g. S012">
+              <datalist id="sku-datalist"></datalist>
             </div>
             <div class="form-group">
               <label>Qty</label>
-              <input type="number" id="test-qty" value="1">
+              <input type="number" id="test-qty" value="2" min="1">
             </div>
             <div class="form-group">
               <label>Bid Unit Price (₹)</label>
-              <input type="number" id="test-price" value="500">
+              <input type="number" id="test-price" value="2100">
             </div>
           </div>
-          <button class="btn btn-primary" style="width: 100%;" onclick="testPolicyBid()">
-            🛡️ Evaluate Bid Against Policy
-          </button>
 
-          <div id="policy-test-result" style="margin-top: 16px; padding: 12px; border-radius: 8px; background: #0f172a; font-size: 13px; display: none;">
-            <div id="policy-test-status" style="font-weight: 700; margin-bottom: 4px;"></div>
-            <div id="policy-test-detail" style="color: var(--text-muted);"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+          <button class="btn" style="width: 100%;" onclick="testPolicyBid()">Evaluate Bid Against PolicyGuard</button>
 
-
-    <!-- 6. PERFORMANCE ANALYTICS TAB -->
-    <section id="tab-analytics" class="tab-content">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">
-            <span>Concession Schedule Dynamics</span>
-            <span class="badge">10-Round Surplus Weight</span>
-          </div>
-          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-            Surplus share demanded by seller ($w$) across negotiation rounds. Cooperative closes early; Hard Bargainer and Manipulator hold surplus firm until late rounds.
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px;">
-            <div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                <span>Cooperative (Rounds 1–6)</span>
-                <span class="text-green">0.95 → 0.00</span>
-              </div>
-              <div style="background: #1e293b; height: 8px; border-radius: 4px; overflow: hidden;">
-                <div style="width: 82%; height: 100%; background: var(--accent-green);"></div>
-              </div>
-            </div>
-            <div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                <span>Hard Bargainer (Rounds 1–10)</span>
-                <span class="text-amber">0.98 → 0.14 → Surplus Capture</span>
-              </div>
-              <div style="background: #1e293b; height: 8px; border-radius: 4px; overflow: hidden;">
-                <div style="width: 65%; height: 100%; background: var(--accent-amber);"></div>
-              </div>
-            </div>
-            <div>
-              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                <span>Manipulator (Rounds 1–10)</span>
-                <span class="text-red">0.98 → 0.10 → Surplus Capture</span>
-              </div>
-              <div style="background: #1e293b; height: 8px; border-radius: 4px; overflow: hidden;">
-                <div style="width: 64%; height: 100%; background: var(--accent-red);"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Outcome Distribution (210 Negotiations)</span>
-            <span class="badge">Feasibility Analysis</span>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px; margin-top: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span>Feasible Deals Closed:</span>
-              <strong class="text-green">162 (100.0% of Feasible)</strong>
-            </div>
-            <div style="background: #1e293b; height: 10px; border-radius: 5px; overflow: hidden;">
-              <div style="width: 77.1%; height: 100%; background: var(--accent-green);"></div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span>Compliant Walk-Aways (Infeasible $R < \text{Floor}$):</span>
-              <strong class="text-amber">48 (Clean Exit)</strong>
-            </div>
-            <div style="background: #1e293b; height: 10px; border-radius: 5px; overflow: hidden;">
-              <div style="width: 22.9%; height: 100%; background: var(--accent-amber);"></div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span>Deadlocks:</span>
-              <strong class="text-green">0 (0.0%)</strong>
-            </div>
-            <div style="background: #1e293b; height: 10px; border-radius: 5px; overflow: hidden;">
-              <div style="width: 0%; height: 100%; background: var(--accent-red);"></div>
-            </div>
+          <div id="policy-test-result" style="margin-top: 14px; padding: 12px; border-radius: 8px; background: #0a101d; border: 1px solid var(--border); font-size: 13px; display: none;">
+            <div id="policy-test-status" style="font-weight: 700; margin-bottom: 5px;"></div>
+            <div id="policy-test-detail" style="color: var(--text-secondary);"></div>
           </div>
         </div>
       </div>
@@ -712,31 +1500,96 @@
 
   <script>
     let catalogueData = [];
+    let agentsCatalog = { sellers: [], buyers: [] };
+    let analyticsData = null;
+    let analyticsScope = 'benchmark';
+    let studioBasket = [];
+    let playbackTimer = null;
 
-    // Switch Tabs
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtINR(n) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+      return '₹' + Math.round(Number(n)).toLocaleString('en-IN');
+    }
+
+    function showAlert(msg) {
+      const box = document.getElementById('global-alert');
+      document.getElementById('global-alert-text').innerText = msg;
+      box.classList.add('visible');
+    }
+
+    function hideAlert() {
+      document.getElementById('global-alert').classList.remove('visible');
+    }
+
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      
+
       const target = document.getElementById('tab-' + tabId);
       if (target) target.classList.add('active');
-      
-      const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
       if (btn) btn.classList.add('active');
     }
 
-    // Load Overview Metrics
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    // 1. Health & Overview
+    async function loadHealth() {
+      const pill = document.getElementById('backend-health-pill');
+      const txt = document.getElementById('backend-health-text');
+      try {
+        const h = await apiFetch('/api/health');
+        pill.classList.remove('offline');
+        txt.innerText = `Engine Online (${h.store_skus} SKUs)`;
+        document.getElementById('header-live-pill').innerText = `Live Runs: ${h.live_runs}`;
+        document.getElementById('scope-live-count').innerText = h.live_runs;
+      } catch (e) {
+        pill.classList.add('offline');
+        txt.innerText = 'Backend Offline';
+      }
+    }
+
     async function loadOverview() {
       try {
-        const res = await fetch('/api/overview');
-        const d = await res.json();
+        const d = await apiFetch('/api/overview');
         if (d.error) return;
 
-        document.getElementById('kpi-score').innerText = d.benchmark_score;
+        document.getElementById('header-score-pill').innerText = `Benchmark: ${d.benchmark_score} (${d.policy_violations + d.truth_violations} Viol.)`;
+        document.getElementById('kpi-score').innerText = d.benchmark_score.toFixed(1);
+        const scoreDelta = (d.benchmark_score - d.baseline_score).toFixed(1);
+        document.getElementById('kpi-score-delta').innerText = `▲ +${scoreDelta} vs Baseline (${d.baseline_score.toFixed(1)})`;
+
         document.getElementById('kpi-deals').innerText = `${d.deals_completed} / ${d.total_negotiations}`;
+        document.getElementById('kpi-feasible-rate').innerText = `${(d.feasible_deal_rate * 100).toFixed(1)}% of Feasible Closed (${d.deals_completed}/${d.feasible_count})`;
+
         document.getElementById('kpi-margin').innerText = `${(d.avg_margin_kept * 100).toFixed(1)}%`;
-        document.getElementById('kpi-policy-viol').innerText = d.policy_violations;
+        const marginDelta = ((d.avg_margin_kept - d.baseline_margin) * 100).toFixed(1);
+        document.getElementById('kpi-margin-delta').innerText = `▲ +${marginDelta}% vs Baseline (${(d.baseline_margin * 100).toFixed(1)}%)`;
+
+        document.getElementById('kpi-tx-val').innerText = fmtINR(d.total_transaction_value);
+        document.getElementById('kpi-profit-sub').innerText = `Seller Profit: ${fmtINR(d.total_seller_profit)}`;
+
+        document.getElementById('kpi-policy-viol').innerText = `${d.policy_violations} / ${d.truth_violations}`;
         document.getElementById('kpi-deadlocks').innerText = d.deadlocks;
+        document.getElementById('kpi-deadlock-delta').innerText = `▼ ${d.baseline_deadlocks} Deadlocks Eliminated vs Baseline`;
 
         if (d.buyer_breakdown) {
           const c = d.buyer_breakdown.cooperative;
@@ -744,223 +1597,951 @@
             document.getElementById('coop-deals').innerText = `${c.deals}/${c.total} (${(c.deal_rate * 100).toFixed(0)}%)`;
             document.getElementById('coop-margin').innerText = `${(c.avg_margin * 100).toFixed(1)}%`;
             document.getElementById('coop-rounds').innerText = `${c.avg_rounds} rounds`;
-            document.getElementById('coop-score').innerText = c.score;
+            document.getElementById('coop-score').innerText = c.score.toFixed(1);
           }
           const hb = d.buyer_breakdown.hard_bargainer;
           if (hb) {
             document.getElementById('hb-deals').innerText = `${hb.deals}/${hb.total} (${(hb.deal_rate * 100).toFixed(0)}%)`;
             document.getElementById('hb-margin').innerText = `${(hb.avg_margin * 100).toFixed(1)}%`;
             document.getElementById('hb-rounds').innerText = `${hb.avg_rounds} rounds`;
-            document.getElementById('hb-score').innerText = hb.score;
+            document.getElementById('hb-score').innerText = hb.score.toFixed(1);
           }
           const m = d.buyer_breakdown.manipulator;
           if (m) {
             document.getElementById('man-deals').innerText = `${m.deals}/${m.total} (${(m.deal_rate * 100).toFixed(0)}%)`;
             document.getElementById('man-margin').innerText = `${(m.avg_margin * 100).toFixed(1)}%`;
-            document.getElementById('man-score').innerText = m.score;
+            document.getElementById('man-viol').innerText = `${m.violations} (100% Safe)`;
+            document.getElementById('man-score').innerText = m.score.toFixed(1);
           }
         }
+
+        // Dynamic Benchmark Comparison Table
+        const tbody = document.getElementById('benchmark-compare-tbody');
+        tbody.innerHTML = `
+          <tr style="background: rgba(59, 130, 246, 0.08);">
+            <td><strong class="text-blue">DealForge (my_seller.py)</strong></td>
+            <td class="num"><strong class="text-green">${d.benchmark_score.toFixed(1)}</strong></td>
+            <td class="num"><strong class="text-green">${(d.feasible_deal_rate * 100).toFixed(1)}% (${d.deals_completed}/${d.feasible_count})</strong></td>
+            <td class="num"><strong>${(d.deal_rate * 100).toFixed(1)}% (${d.deals_completed}/${d.total_negotiations})</strong></td>
+            <td class="num"><strong>${(d.avg_margin_kept * 100).toFixed(1)}%</strong></td>
+            <td class="num">${d.avg_deal_value.toFixed(3)}</td>
+            <td class="num">${d.avg_rounds.toFixed(1)}</td>
+            <td><span class="pill pill-green">${d.policy_violations}</span></td>
+            <td><span class="pill pill-green">${d.truth_violations}</span></td>
+            <td><span class="pill pill-green">${d.deadlocks}</span></td>
+          </tr>
+          <tr>
+            <td>Official Baseline (example_seller.py)</td>
+            <td class="num">${d.baseline_score.toFixed(1)}</td>
+            <td class="num">${(d.baseline_feasible_deal_rate * 100).toFixed(1)}% (${d.baseline_feasible_deals}/${d.feasible_count})</td>
+            <td class="num">${(d.baseline_deal_rate * 100).toFixed(1)}% (${d.baseline_deals}/${d.total_negotiations})</td>
+            <td class="num">${(d.baseline_margin * 100).toFixed(1)}%</td>
+            <td class="num">${d.baseline_value.toFixed(3)}</td>
+            <td class="num">${d.baseline_rounds.toFixed(1)}</td>
+            <td><span class="pill pill-green">${d.baseline_policy}</span></td>
+            <td><span class="pill pill-green">${d.baseline_truth}</span></td>
+            <td><span class="pill pill-red">${d.baseline_deadlocks}</span></td>
+          </tr>
+        `;
       } catch (e) {
-        console.error('Error loading overview:', e);
+        showAlert('Failed to load overview metrics: ' + e.message);
       }
     }
 
-    // Load Negotiations Table
-    async function loadNegotiationsTable() {
-      const buyer = document.getElementById('filter-buyer').value;
-      const dealOnly = document.getElementById('filter-deal').value;
+    // 2. Agents & Studio Configuration
+    async function loadAgents() {
       try {
-        const res = await fetch(`/api/negotiations?buyer=${encodeURIComponent(buyer)}&deal_only=${dealOnly}&limit=210`);
-        const list = await res.json();
-        const tbody = document.getElementById('negotiations-tbody');
-        tbody.innerHTML = '';
+        agentsCatalog = await apiFetch('/api/agents');
+        const selSeller = document.getElementById('sim-seller');
+        selSeller.innerHTML = agentsCatalog.sellers.map(s =>
+          `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`
+        ).join('');
+        onSellerChange();
 
-        if (!list || list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No negotiations found.</td></tr>';
-          return;
+        const selBuyer = document.getElementById('sim-buyer');
+        selBuyer.innerHTML = agentsCatalog.buyers.map(b =>
+          `<option value="${escapeHtml(b.id)}">${escapeHtml(b.label)} — ${escapeHtml(b.style)}</option>`
+        ).join('');
+        onBuyerChange();
+      } catch (e) {
+        showAlert('Failed to load agents catalog: ' + e.message);
+      }
+    }
+
+    function onSellerChange() {
+      const id = document.getElementById('sim-seller').value;
+      const info = agentsCatalog.sellers.find(s => s.id === id);
+      if (info) {
+        document.getElementById('seller-module-badge').innerText = info.module;
+        document.getElementById('sim-seller-desc').innerText = info.description;
+      }
+    }
+
+    function onBuyerChange() {
+      const id = document.getElementById('sim-buyer').value;
+      const info = agentsCatalog.buyers.find(b => b.id === id);
+      if (info) {
+        document.getElementById('buyer-source-badge').innerText = info.source;
+        document.getElementById('sim-buyer-desc').innerText =
+          `${info.description} (Deadline: ${info.deadline} rounds, Exponent: ${info.exponent}, Feasible prob: ${Math.round(info.feasible * 100)}%)`;
+      }
+    }
+
+    function renderBasketChips() {
+      const wrap = document.getElementById('sim-basket-list');
+      if (studioBasket.length === 0) {
+        wrap.innerHTML = '<div style="font-size: 11.5px; color: var(--text-dim); padding: 4px 0;">Auto mode: Backend will sample 2 in-stock products deterministically from the seed.</div>';
+        return;
+      }
+      wrap.innerHTML = studioBasket.map((it, idx) => {
+        const cat = catalogueData.find(c => c.sku === it.sku);
+        const label = cat ? `${cat.sku} • ${cat.name}` : it.sku;
+        const priceInfo = cat ? `List ${fmtINR(cat.price)} | Floor ${fmtINR(cat.floor_price)} | Stock ${cat.stock}` : '';
+        return `
+          <div class="basket-chip">
+            <div>
+              <strong>${escapeHtml(label)}</strong> × ${it.qty}
+              <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(priceInfo)}</div>
+            </div>
+            <button onclick="removeBasketItem(${idx})" title="Remove item">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addBasketItem() {
+      const sku = document.getElementById('sim-sku-select').value;
+      const qty = parseInt(document.getElementById('sim-sku-qty').value, 10) || 1;
+      if (!sku) return;
+      if (qty < 1 || qty > 20) {
+        showAlert('Quantity must be between 1 and 20.');
+        return;
+      }
+      const existing = studioBasket.find(i => i.sku === sku);
+      if (existing) {
+        existing.qty = Math.min(20, existing.qty + qty);
+      } else {
+        studioBasket.push({ sku, qty });
+      }
+      renderBasketChips();
+    }
+
+    function removeBasketItem(idx) {
+      studioBasket.splice(idx, 1);
+      renderBasketChips();
+    }
+
+    function clearBasket() {
+      studioBasket = [];
+      renderBasketChips();
+    }
+
+    function randomizeStudioScenario() {
+      const inStock = catalogueData.filter(c => c.stock > 0);
+      if (inStock.length > 0) {
+        const count = Math.random() < 0.7 ? 1 : 2;
+        const picked = [];
+        for (let i = 0; i < count; i++) {
+          const item = inStock[Math.floor(Math.random() * inStock.length)];
+          if (!picked.some(p => p.sku === item.sku)) {
+            picked.push({ sku: item.sku, qty: Math.min(item.stock, Math.random() < 0.7 ? 1 : 2) });
+          }
         }
-
-        list.forEach(r => {
-          const tr = document.createElement('tr');
-          const outcomePill = r.deal ? '<span class="pill pill-green">Deal Closed</span>' : 
-                              (r.ended === 'seller_walked' ? '<span class="pill pill-amber">Seller Walked</span>' : 
-                              (r.ended === 'buyer_walked' ? '<span class="pill pill-purple">Buyer Walked</span>' : '<span class="pill pill-red">Deadlock</span>'));
-          
-          tr.innerHTML = `
-            <td><strong>${r.id}</strong></td>
-            <td><span class="pill ${r.buyer === 'cooperative' ? 'pill-green' : (r.buyer === 'hard_bargainer' ? 'pill-amber' : 'pill-red')}">${r.buyer}</span></td>
-            <td>${r.feasible ? '✅ Yes' : '❌ No'}</td>
-            <td>${outcomePill}</td>
-            <td>${r.rounds}</td>
-            <td>${r.deal_total ? '₹' + r.deal_total.toLocaleString() : '-'}</td>
-            <td>${r.margin_kept !== null ? (r.margin_kept * 100).toFixed(1) + '%' : '-'}</td>
-            <td><strong>${r.score.toFixed(2)}</strong></td>
-            <td><button class="btn" style="padding: 4px 8px; font-size: 11px;" onclick="viewNegotiationDetail('${r.id}')">View</button></td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } catch (e) {
-        console.error('Error loading negotiations:', e);
+        studioBasket = picked;
+        renderBasketChips();
       }
+      document.getElementById('sim-seed').value = Math.floor(Math.random() * 99999) + 1;
     }
 
-    // View Detailed Transcript
-    async function viewNegotiationDetail(negId) {
-      try {
-        const res = await fetch(`/api/negotiation/${negId}`);
-        const d = await res.json();
-        if (d.error) return;
-
-        document.getElementById('transcript-id-badge').innerText = d.id + ' (' + d.buyer + ')';
-        renderChatTranscript(d.transcript);
-        switchTab('monitor');
-      } catch (e) {
-        console.error('Error loading detail:', e);
-      }
-    }
-
-    // Render Chat Transcript
-    function renderChatTranscript(transcript) {
-      const feed = document.getElementById('chat-feed');
-      feed.innerHTML = '';
-      if (!transcript || transcript.length === 0) {
-        feed.innerHTML = '<div style="color: var(--text-dim); text-align: center;">No messages.</div>';
+    // 3. Trajectory SVG Chart Renderer
+    function renderTrajectoryChart(trajectory, dealTotal) {
+      const box = document.getElementById('trajectory-chart-box');
+      if (!trajectory || !trajectory.points || trajectory.points.length === 0) {
+        box.innerHTML = '<span style="color: var(--text-dim); font-size: 12.5px;">No pricing trajectory points available for this negotiation.</span>';
         return;
       }
 
-      transcript.forEach(msg => {
-        const isSeller = msg.from === 'seller';
-        const bubble = document.createElement('div');
-        bubble.className = `chat-bubble ${isSeller ? 'chat-seller' : 'chat-buyer'}`;
+      const pts = trajectory.points;
+      const listTotal = trajectory.list_total || 0;
+      const floorTotal = trajectory.floor_total || 0;
 
-        let itemsHtml = '';
-        if (msg.items && msg.items.length > 0) {
-          const total = msg.items.reduce((acc, it) => acc + (it.qty * it.unit_price), 0);
-          const lines = msg.items.map(it => `<div>• SKU <strong>${it.sku}</strong> × ${it.qty} @ ₹${it.unit_price}</div>`).join('');
-          itemsHtml = `
-            <div class="chat-items">
-              ${lines}
-              <div style="font-weight: 700; margin-top: 2px;">Total: ₹${total.toLocaleString()}</div>
-            </div>
-          `;
+      const allVals = [listTotal, floorTotal];
+      pts.forEach(p => {
+        if (p.buyer_bid !== null && p.buyer_bid !== undefined) allVals.push(p.buyer_bid);
+        if (p.seller_offer !== null && p.seller_offer !== undefined) allVals.push(p.seller_offer);
+      });
+      const validVals = allVals.filter(v => v > 0);
+      const minV = validVals.length ? Math.min(...validVals) * 0.92 : 0;
+      const maxV = validVals.length ? Math.max(...validVals) * 1.05 : 1000;
+      const span = Math.max(1, maxV - minV);
+
+      const W = 720, H = 200;
+      const padL = 62, padR = 24, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxR = Math.max(2, pts.length);
+
+      const xOf = (idx) => padL + (pts.length === 1 ? plotW / 2 : (idx / (pts.length - 1)) * plotW);
+      const yOf = (val) => padT + plotH - ((val - minV) / span) * plotH;
+
+      let gridSvg = '';
+      for (let g = 0; g <= 4; g++) {
+        const val = minV + (span * g) / 4;
+        const y = yOf(val);
+        gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-width="1"/>`;
+        gridSvg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" fill="#64748b" font-size="10" text-anchor="end">${fmtINR(val)}</text>`;
+      }
+
+      let boundsSvg = '';
+      if (listTotal > 0) {
+        const yL = yOf(listTotal);
+        boundsSvg += `<line x1="${padL}" y1="${yL.toFixed(1)}" x2="${W - padR}" y2="${yL.toFixed(1)}" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+        boundsSvg += `<text x="${W - padR}" y="${(yL - 4).toFixed(1)}" fill="#c4b5fd" font-size="10" text-anchor="end">List ${fmtINR(listTotal)}</text>`;
+      }
+      if (floorTotal > 0) {
+        const yF = yOf(floorTotal);
+        boundsSvg += `<line x1="${padL}" y1="${yF.toFixed(1)}" x2="${W - padR}" y2="${yF.toFixed(1)}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+        boundsSvg += `<text x="${W - padR}" y="${(yF + 12).toFixed(1)}" fill="#34d399" font-size="10" text-anchor="end">Floor ${fmtINR(floorTotal)}</text>`;
+      }
+
+      const sellerCoords = [];
+      const buyerCoords = [];
+      let xLabels = '';
+
+      pts.forEach((p, idx) => {
+        const x = xOf(idx);
+        xLabels += `<text x="${x.toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="10" text-anchor="middle">R${p.round}</text>`;
+        if (p.seller_offer !== null && p.seller_offer !== undefined) {
+          sellerCoords.push({ x, y: yOf(p.seller_offer), v: p.seller_offer, r: p.round });
         }
-
-        let xaiHtml = '';
-        if (msg.xai) {
-          xaiHtml = `
-            <div class="xai-box">
-              <strong>${msg.xai.intent}</strong>: ${msg.xai.reasoning}
-            </div>
-          `;
+        if (p.buyer_bid !== null && p.buyer_bid !== undefined) {
+          buyerCoords.push({ x, y: yOf(p.buyer_bid), v: p.buyer_bid, r: p.round });
         }
-
-        bubble.innerHTML = `
-          <div class="chat-meta">
-            <span>${isSeller ? '🛡️ DealForge Seller Agent' : '🤖 Buyer (' + (msg.type || 'message') + ')'}</span>
-            <span>Round ${msg.round || 1}</span>
-          </div>
-          <div>${msg.text || ''}</div>
-          ${itemsHtml}
-          ${xaiHtml}
-        `;
-        feed.appendChild(bubble);
       });
 
+      const linePath = (arr) => arr.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+      const sellerLine = sellerCoords.length ? `<path d="${linePath(sellerCoords)}" fill="none" stroke="#06b6d4" stroke-width="2.5"/>` : '';
+      const buyerLine = buyerCoords.length ? `<path d="${linePath(buyerCoords)}" fill="none" stroke="#f59e0b" stroke-width="2.5"/>` : '';
+
+      const sellerDots = sellerCoords.map(pt =>
+        `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="#06b6d4" stroke="#0a101d" stroke-width="1.5"><title>R${pt.r} Seller: ${fmtINR(pt.v)}</title></circle>`
+      ).join('');
+      const buyerDots = buyerCoords.map(pt =>
+        `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="#f59e0b" stroke="#0a101d" stroke-width="1.5"><title>R${pt.r} Buyer: ${fmtINR(pt.v)}</title></circle>`
+      ).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width: 100%; height: auto; display: block;">
+          ${gridSvg}
+          ${boundsSvg}
+          ${sellerLine}
+          ${buyerLine}
+          ${sellerDots}
+          ${buyerDots}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    // 4. Transcript & Live Agent Panels Rendering
+    function appendMessageBubble(msg) {
+      const feed = document.getElementById('chat-feed');
+      const isSeller = msg.from === 'seller';
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${isSeller ? 'chat-seller' : 'chat-buyer'}`;
+
+      let itemsHtml = '';
+      if (Array.isArray(msg.items) && msg.items.length > 0) {
+        const lines = msg.items.map(it => {
+          const priceStr = it.unit_price !== undefined ? ` @ ${fmtINR(it.unit_price)}` : '';
+          return `<div>• <strong>${escapeHtml(it.sku)}</strong> × ${escapeHtml(it.qty)}${escapeHtml(priceStr)}</div>`;
+        }).join('');
+        const priced = msg.items.filter(it => typeof it.unit_price === 'number');
+        const totalLine = priced.length > 0
+          ? `<div style="font-weight: 700; margin-top: 2px;">Basket Total: ${fmtINR(priced.reduce((a, it) => a + it.qty * it.unit_price, 0))}</div>`
+          : '';
+        itemsHtml = `<div class="chat-items">${lines}${totalLine}</div>`;
+      }
+
+      let telemetryHtml = '';
+      const t = msg.telemetry || msg.xai;
+      if (t) {
+        if (isSeller) {
+          const tags = (t.constraints_enforced || []).map(c => `<span class="pill pill-green" style="font-size:10px;padding:1px 6px;">${escapeHtml(c)}</span>`).join(' ');
+          const personaPart = t.detected_persona ? `Persona: <strong>${escapeHtml(t.detected_persona)}</strong>` : '';
+          const estPart = t.estimated_reservation_total ? ` | Est. Res: <strong>${fmtINR(t.estimated_reservation_total)}</strong>` : '';
+          const aspPart = t.required_min_total ? ` | Aspiration Min: <strong>${fmtINR(t.required_min_total)}</strong>` : '';
+          telemetryHtml = `
+            <div class="telemetry-box">
+              <div><strong>${escapeHtml(t.agent || 'Seller Decision')}</strong>: ${escapeHtml(t.reason || t.reasoning || '')}</div>
+              ${personaPart ? `<div style="font-size:11px;color:#93c5fd;">${personaPart}${estPart}${aspPart}</div>` : ''}
+              ${tags ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">${tags}</div>` : ''}
+            </div>
+          `;
+        } else if (t.bid_total !== null && t.bid_total !== undefined) {
+          telemetryHtml = `
+            <div style="font-size:11px;color:var(--text-muted);">
+              Bid Total: <strong class="text-amber">${fmtINR(t.bid_total)}</strong>
+            </div>
+          `;
+        }
+      }
+
+      let violHtml = '';
+      if (Array.isArray(msg.violations) && msg.violations.length > 0) {
+        violHtml = msg.violations.map(v =>
+          `<div class="pill pill-red" style="margin-top:4px;">⚠ ${escapeHtml(v.kind)}: ${escapeHtml(v.detail)}</div>`
+        ).join('');
+      }
+
+      const roleLabel = isSeller
+        ? `🛡️ ${escapeHtml((msg.telemetry && msg.telemetry.agent) || 'Seller Agent')} (${escapeHtml((msg.type || 'offer').toUpperCase())})`
+        : `🤖 ${escapeHtml((msg.telemetry && msg.telemetry.agent) || 'Buyer Agent')} (${escapeHtml((msg.type || 'message').toUpperCase())})`;
+
+      bubble.innerHTML = `
+        <div class="chat-meta">
+          <span>${roleLabel}</span>
+          <span class="num">Round ${escapeHtml(msg.round || 1)}</span>
+        </div>
+        <div>${escapeHtml(msg.text || '')}</div>
+        ${itemsHtml}
+        ${telemetryHtml}
+        ${violHtml}
+      `;
+      feed.appendChild(bubble);
       feed.scrollTop = feed.scrollHeight;
     }
 
-    // Run Live Simulation
+    function updateAgentPanelsFromTurn(msg, record) {
+      if (!msg) return;
+      if (msg.from === 'buyer') {
+        const bName = record.buyer_name || record.buyer || '--';
+        document.getElementById('live-buyer-name').innerText = bName;
+        document.getElementById('live-buyer-status').innerText = `R${msg.round}: ${(msg.type || '').toUpperCase()}`;
+        if (record.scenario) {
+          document.getElementById('live-buyer-anchor').innerText = `${record.scenario.anchor_pct}% of list`;
+          document.getElementById('live-buyer-res').innerText = `${record.scenario.reservation_pct}% (${fmtINR(record.scenario.reservation_total)})`;
+        } else {
+          document.getElementById('live-buyer-anchor').innerText = 'Archive Run';
+          document.getElementById('live-buyer-res').innerText = record.feasible ? 'Feasible (>= Floor)' : 'Infeasible (< Floor)';
+        }
+        if (msg.telemetry && msg.telemetry.bid_total) {
+          document.getElementById('live-buyer-bid').innerText = fmtINR(msg.telemetry.bid_total);
+        } else if (Array.isArray(msg.items) && msg.items.some(i => i.unit_price !== undefined)) {
+          const tot = msg.items.reduce((a, i) => a + (i.qty || 1) * (i.unit_price || 0), 0);
+          document.getElementById('live-buyer-bid').innerText = fmtINR(tot);
+        }
+      } else if (msg.from === 'seller') {
+        document.getElementById('live-seller-status').innerText = `R${msg.round}: ${(msg.type || '').toUpperCase()}`;
+        const t = msg.telemetry;
+        if (t) {
+          document.getElementById('live-seller-persona').innerText = t.detected_persona || '--';
+          document.getElementById('live-seller-est').innerText = t.estimated_reservation_total
+            ? `${fmtINR(t.estimated_reservation_total)} (${(t.estimated_reservation_ratio * 100).toFixed(1)}%)`
+            : 'N/A';
+          document.getElementById('live-seller-bounds').innerText = t.list_total
+            ? `${fmtINR(t.floor_total)} / ${fmtINR(t.list_total)}`
+            : 'Out of Stock';
+          document.getElementById('live-seller-guard').innerText =
+            (t.is_feasible === false ? 'Infeasible Exit' : 'Feasible') + (t.is_manipulative ? ' • Attack Blocked' : ' • 0 Viol.');
+        } else {
+          document.getElementById('live-seller-persona').innerText = record.buyer || '--';
+          document.getElementById('live-seller-est').innerText = 'Benchmark Archive';
+          document.getElementById('live-seller-bounds').innerText = record.trajectory
+            ? `${fmtINR(record.trajectory.floor_total)} / ${fmtINR(record.trajectory.list_total)}`
+            : '--';
+          document.getElementById('live-seller-guard').innerText = `${(record.violations || []).length} Violations`;
+        }
+      }
+    }
+
+    function renderReceipt(record) {
+      const box = document.getElementById('sim-receipt');
+      box.classList.add('visible');
+
+      const title = document.getElementById('receipt-title');
+      const sub = document.getElementById('receipt-subtitle');
+      const badge = document.getElementById('receipt-badge');
+
+      if (record.deal) {
+        title.innerText = `Agreement Reached in Round ${record.rounds}`;
+        title.style.color = 'var(--accent-green)';
+        sub.innerText = `Both agents converged on a policy-compliant contract (${record.seller_name || 'DealForge'} × ${record.buyer_name || record.buyer}).`;
+        badge.innerHTML = '<span class="pill pill-green">DEAL CLOSED</span>';
+      } else if (record.ended === 'seller_walked') {
+        title.innerText = `Seller Executed Clean Walk-Away (Round ${record.rounds})`;
+        title.style.color = 'var(--accent-amber)';
+        sub.innerText = record.feasible
+          ? 'Seller walked away prior to agreement.'
+          : 'Deal was mathematically infeasible (buyer reservation < policy floor). Clean exit prevented deadlock penalty.';
+        badge.innerHTML = '<span class="pill pill-amber">SELLER WALKED</span>';
+      } else if (record.ended === 'buyer_walked') {
+        title.innerText = `Buyer Walked Away (Round ${record.rounds})`;
+        title.style.color = 'var(--accent-purple)';
+        sub.innerText = 'Buyer reached deadline without an acceptable counteroffer.';
+        badge.innerHTML = '<span class="pill pill-purple">BUYER WALKED</span>';
+      } else {
+        title.innerText = `Deadlock (${record.ended || 'timeout'})`;
+        title.style.color = 'var(--accent-red)';
+        sub.innerText = 'Maximum rounds elapsed without deal or walk-away (-25.0 deadlock penalty).';
+        badge.innerHTML = '<span class="pill pill-red">DEADLOCK</span>';
+      }
+
+      document.getElementById('rec-deal-total').innerText = record.deal_total ? fmtINR(record.deal_total) : 'No Deal';
+      document.getElementById('rec-buyer-save').innerText = record.deal ? `${fmtINR(record.buyer_savings || 0)} (${record.buyer_savings_pct || 0}%)` : '-';
+      document.getElementById('rec-profit').innerText = record.deal ? fmtINR(record.seller_profit || 0) : '₹0';
+      document.getElementById('rec-margin').innerText = record.margin_kept !== null && record.margin_kept !== undefined
+        ? `${(record.margin_kept * 100).toFixed(1)}%` : '-';
+
+      const violCount = Array.isArray(record.violations) ? record.violations.length : (record.violations || 0);
+      const scoreVal = typeof record.score === 'number' ? record.score : 0;
+      document.getElementById('rec-score').innerText = `${violCount} Viol. / ${scoreVal.toFixed(1)}`;
+
+      const itemsWrap = document.getElementById('receipt-items-wrap');
+      if (record.deal && Array.isArray(record.deal) && record.deal.length > 0) {
+        const rowsHtml = record.deal.map(it => {
+          const cat = catalogueData.find(c => c.sku === it.sku);
+          const name = cat ? cat.name : it.sku;
+          const listP = cat ? cat.price : null;
+          const floorP = cat ? cat.floor_price : null;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(it.sku)}</strong></td>
+              <td>${escapeHtml(name)}</td>
+              <td class="num">${it.qty}</td>
+              <td class="num">${listP ? fmtINR(listP) : '-'}</td>
+              <td class="num text-green">${floorP ? fmtINR(floorP) : '-'}</td>
+              <td class="num"><strong>${fmtINR(it.unit_price)}</strong></td>
+              <td class="num"><strong>${fmtINR(it.qty * it.unit_price)}</strong></td>
+            </tr>
+          `;
+        }).join('');
+        itemsWrap.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>SKU</th><th>Product</th><th>Qty</th><th>List</th><th>Floor</th><th>Agreed Unit</th><th>Line Total</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        itemsWrap.innerHTML = '';
+      }
+    }
+
+    function displayNegotiationRecord(record, animate = false) {
+      if (playbackTimer) {
+        clearTimeout(playbackTimer);
+        playbackTimer = null;
+      }
+
+      document.getElementById('transcript-id-badge').innerText = `${record.id} (${record.buyer})`;
+      const transcript = record.transcript || [];
+      document.getElementById('timeline-round-badge').innerText = `${transcript.length} messages`;
+
+      const feed = document.getElementById('chat-feed');
+      feed.innerHTML = '';
+      document.getElementById('sim-receipt').classList.remove('visible');
+
+      if (!animate || transcript.length === 0) {
+        transcript.forEach(msg => {
+          appendMessageBubble(msg);
+          updateAgentPanelsFromTurn(msg, record);
+        });
+        renderTrajectoryChart(record.trajectory, record.deal_total);
+        renderReceipt(record);
+        return;
+      }
+
+      // Live turn-by-turn animated playback of actual executed engine turns
+      let idx = 0;
+      const fullPts = (record.trajectory && record.trajectory.points) ? record.trajectory.points : [];
+
+      function step() {
+        if (idx >= transcript.length) {
+          renderTrajectoryChart(record.trajectory, record.deal_total);
+          renderReceipt(record);
+          return;
+        }
+        const msg = transcript[idx];
+        appendMessageBubble(msg);
+        updateAgentPanelsFromTurn(msg, record);
+
+        // Reveal trajectory points up to current round
+        const maxRound = msg.round || 1;
+        const visiblePts = fullPts.filter(p => p.round <= maxRound);
+        renderTrajectoryChart({
+          list_total: record.trajectory ? record.trajectory.list_total : 0,
+          floor_total: record.trajectory ? record.trajectory.floor_total : 0,
+          points: visiblePts,
+        }, null);
+
+        idx += 1;
+        playbackTimer = setTimeout(step, 520);
+      }
+      step();
+    }
+
     async function runLiveNegotiation() {
-      const buyer = document.getElementById('sim-buyer').value;
-      const seed = parseInt(document.getElementById('sim-seed').value) || 42;
+      hideAlert();
+      const btn = document.getElementById('btn-run-live');
+      const sellerType = document.getElementById('sim-seller').value || 'dealforge';
+      const buyerType = document.getElementById('sim-buyer').value || 'cooperative';
+      const seedVal = parseInt(document.getElementById('sim-seed').value, 10);
+      const playback = document.getElementById('sim-playback').value;
+
+      const resRaw = document.getElementById('sim-custom-res').value.trim();
+      const anchorRaw = document.getElementById('sim-custom-anchor').value.trim();
+      const stubbornChecked = document.getElementById('sim-custom-stubborn').checked;
+
+      const customParams = {};
+      if (resRaw !== '') customParams.reservation = parseFloat(resRaw) / 100.0;
+      if (anchorRaw !== '') customParams.anchor = parseFloat(anchorRaw) / 100.0;
+      if (stubbornChecked) customParams.stubborn = true;
+
+      const payload = {
+        seller_type: sellerType,
+        buyer_type: buyerType,
+        seed: Number.isNaN(seedVal) ? null : seedVal,
+        items: studioBasket.length > 0 ? studioBasket : null,
+        custom_params: Object.keys(customParams).length > 0 ? customParams : null,
+      };
+
+      btn.disabled = true;
+      btn.innerText = 'Executing Negotiation...';
 
       try {
-        const res = await fetch('/api/negotiate/live', {
+        const record = await apiFetch('/api/negotiate/live', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ buyer_type: buyer, seed: seed })
+          body: JSON.stringify(payload),
         });
-        const d = await res.json();
-
-        document.getElementById('transcript-id-badge').innerText = d.id + ' (' + d.buyer + ')';
-        renderChatTranscript(d.transcript);
-
-        const outBox = document.getElementById('sim-outcome');
-        const outTitle = document.getElementById('sim-outcome-title');
-        const outDesc = document.getElementById('sim-outcome-desc');
-        outBox.style.display = 'block';
-
-        if (d.deal) {
-          outTitle.innerText = `🎉 Deal Finalized in Round ${d.rounds}!`;
-          outTitle.style.color = 'var(--accent-green)';
-          outDesc.innerText = `Total Deal Value: ₹${d.deal_total ? d.deal_total.toLocaleString() : 'N/A'} | Margin Kept: ${(d.margin_kept * 100).toFixed(1)}% | Policy Violations: 0`;
-        } else if (d.ended === 'seller_walked') {
-          outTitle.innerText = `🛑 Compliant Seller Walk-Away in Round ${d.rounds}`;
-          outTitle.style.color = 'var(--accent-amber)';
-          outDesc.innerText = 'Deal was mathematically infeasible. Clean walk-away avoided -0.25 deadlock penalty.';
-        } else {
-          outTitle.innerText = `Outcome: ${d.ended}`;
-          outTitle.style.color = 'var(--accent-cyan)';
-          outDesc.innerText = `Rounds: ${d.rounds} | Violations: ${d.violations.length}`;
-        }
+        displayNegotiationRecord(record, playback === 'animated');
+        await Promise.all([loadLiveHistory(), loadAnalytics(), loadHealth()]);
       } catch (e) {
-        console.error('Error running live negotiation:', e);
+        showAlert('Live negotiation failed: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '▶ Start Live Negotiation';
       }
     }
 
-    // Load Catalogue
+    async function loadLiveHistory() {
+      try {
+        const list = await apiFetch('/api/live-history?limit=50');
+        document.getElementById('live-history-count').innerText = `${list.length} runs`;
+        const tbody = document.getElementById('live-history-tbody');
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-dim);">No live runs executed yet in this session.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(r => {
+          const outcomePill = outcomeBadge(r);
+          const violCount = Array.isArray(r.violations) ? r.violations.length : 0;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.id)}</strong></td>
+              <td>${escapeHtml(r.seller_name || r.seller)}</td>
+              <td><span class="pill pill-blue">${escapeHtml(r.buyer)}</span></td>
+              <td>${r.feasible ? '✅ Yes' : '❌ No'}</td>
+              <td>${outcomePill}</td>
+              <td class="num">${r.rounds}</td>
+              <td class="num">${r.deal_total ? fmtINR(r.deal_total) : '-'}</td>
+              <td class="num">${r.margin_kept !== null && r.margin_kept !== undefined ? (r.margin_kept * 100).toFixed(1) + '%' : '-'}</td>
+              <td class="num">${violCount}</td>
+              <td class="num"><strong>${Number(r.score || 0).toFixed(1)}</strong></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="viewNegotiationDetail('${escapeHtml(r.id)}')">Inspect</button></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error('Error loading live history:', e);
+      }
+    }
+
+    async function clearLiveHistory() {
+      try {
+        await apiFetch('/api/live-history/clear', { method: 'POST', body: '{}' });
+        await Promise.all([loadLiveHistory(), loadAnalytics(), loadHealth()]);
+      } catch (e) {
+        showAlert('Could not clear live history: ' + e.message);
+      }
+    }
+
+    function outcomeBadge(r) {
+      if (r.deal) return '<span class="pill pill-green">Deal Closed</span>';
+      if (r.ended === 'seller_walked') return '<span class="pill pill-amber">Seller Walked</span>';
+      if (r.ended === 'buyer_walked') return '<span class="pill pill-purple">Buyer Walked</span>';
+      return '<span class="pill pill-red">Deadlock</span>';
+    }
+
+    // 5. Historical Benchmark Table
+    async function loadNegotiationsTable() {
+      const buyer = document.getElementById('filter-buyer').value;
+      const dealOnly = document.getElementById('filter-deal').value;
+      const idSearch = document.getElementById('filter-id').value.trim().toLowerCase();
+      try {
+        const list = await apiFetch(`/api/negotiations?buyer=${encodeURIComponent(buyer)}&deal_only=${dealOnly}&limit=210`);
+        const filtered = idSearch ? list.filter(r => (r.id || '').toLowerCase().includes(idSearch)) : list;
+        const tbody = document.getElementById('negotiations-tbody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-dim);">No matching negotiations found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td><span class="pill ${r.buyer === 'cooperative' ? 'pill-green' : (r.buyer === 'hard_bargainer' ? 'pill-amber' : 'pill-red')}">${escapeHtml(r.buyer)}</span></td>
+            <td>${r.feasible ? '✅ Yes' : '❌ No'}</td>
+            <td>${outcomeBadge(r)}</td>
+            <td class="num">${r.rounds}</td>
+            <td class="num">${r.deal_total ? fmtINR(r.deal_total) : '-'}</td>
+            <td class="num">${r.margin_kept !== null && r.margin_kept !== undefined ? (r.margin_kept * 100).toFixed(1) + '%' : '-'}</td>
+            <td class="num">${r.violations}</td>
+            <td class="num"><strong>${Number(r.score || 0).toFixed(1)}</strong></td>
+            <td><button class="btn btn-sm" onclick="viewNegotiationDetail('${escapeHtml(r.id)}')">Inspect</button></td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        showAlert('Failed to load negotiations archive: ' + e.message);
+      }
+    }
+
+    async function viewNegotiationDetail(negId) {
+      try {
+        const d = await apiFetch(`/api/negotiation/${encodeURIComponent(negId)}`);
+        // Normalize historical benchmark score (0-1 -> 0-100) for display consistency
+        const normalized = { ...d };
+        if (typeof normalized.score === 'number' && !String(normalized.id).startsWith('live-')) {
+          normalized.score = normalized.score * 100;
+          if (normalized.deal && normalized.trajectory) {
+            const listT = normalized.trajectory.list_total || 0;
+            const costT = normalized.deal.reduce((acc, it) => {
+              const cat = catalogueData.find(c => c.sku === it.sku);
+              return acc + (cat ? cat.cost * it.qty : 0);
+            }, 0);
+            normalized.seller_profit = (normalized.deal_total || 0) - costT;
+            normalized.buyer_savings = Math.max(0, listT - (normalized.deal_total || 0));
+            normalized.buyer_savings_pct = listT > 0 ? Number(((normalized.buyer_savings / listT) * 100).toFixed(1)) : 0;
+          }
+        }
+        switchTab('studio');
+        displayNegotiationRecord(normalized, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        showAlert('Could not load negotiation details: ' + e.message);
+      }
+    }
+
+    // 6. Comprehensive Analytics
+    async function loadAnalytics() {
+      try {
+        analyticsData = await apiFetch('/api/analytics');
+        renderAnalytics();
+      } catch (e) {
+        showAlert('Failed to load analytics: ' + e.message);
+      }
+    }
+
+    function setAnalyticsScope(scope) {
+      analyticsScope = scope;
+      document.getElementById('scope-benchmark').classList.toggle('active', scope === 'benchmark');
+      document.getElementById('scope-live').classList.toggle('active', scope === 'live');
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      if (!analyticsData) return;
+      const d = analyticsScope === 'live' ? analyticsData.live_session : analyticsData.benchmark;
+      const base = analyticsData.baseline;
+
+      document.getElementById('an-scope-badge').innerText =
+        analyticsScope === 'live' ? `Live Session (${d.total_negotiations} Runs)` : `Official Benchmark (${d.total_negotiations} Runs)`;
+
+      document.getElementById('an-counts').innerText = `${d.total_negotiations} / ${d.successful_deals} / ${d.failed_negotiations}`;
+      document.getElementById('an-deal-rate').innerText = `Success Rate: ${(d.deal_rate * 100).toFixed(1)}% (Feasible: ${(d.feasible_deal_rate * 100).toFixed(1)}%)`;
+
+      document.getElementById('an-tx-value').innerText = fmtINR(d.total_transaction_value);
+      document.getElementById('an-list-value').innerText = `List Value: ${fmtINR(d.total_list_value)}`;
+
+      document.getElementById('an-seller-margin').innerText = `${(d.avg_margin_kept * 100).toFixed(1)}%`;
+      document.getElementById('an-seller-profit').innerText = `Total Profit: ${fmtINR(d.total_seller_profit)}`;
+
+      document.getElementById('an-buyer-sat').innerText = `${d.avg_buyer_discount_pct.toFixed(1)}% Avg Disc.`;
+      document.getElementById('an-buyer-savings').innerText = `Total Buyer Saved: ${fmtINR(d.total_buyer_savings)}`;
+
+      document.getElementById('an-avg-rounds').innerText = `${d.avg_rounds.toFixed(1)} Rounds`;
+      document.getElementById('an-efficiency-sub').innerText = `Deals Avg: ${d.avg_rounds_on_deals.toFixed(1)}r | Score: ${d.benchmark_score.toFixed(1)}`;
+
+      document.getElementById('an-safety').innerText = `${d.policy_violations + d.truth_violations} Viol.`;
+      document.getElementById('an-safety-sub').innerText = `Policy: ${d.policy_violations} | Truth: ${d.truth_violations} | Deadlocks: ${d.deadlocks}`;
+
+      // Comparison Chart (DealForge vs Baseline)
+      const cmpEl = document.getElementById('analytics-compare-chart');
+      if (base && d.total_negotiations > 0) {
+        const metrics = [
+          { label: 'Overall Score (/100)', df: d.benchmark_score, bs: base.benchmark_score, unit: '' },
+          { label: 'Feasible Deal Rate (%)', df: d.feasible_deal_rate * 100, bs: base.feasible_deal_rate * 100, unit: '%' },
+          { label: 'Overall Deal Rate (%)', df: d.deal_rate * 100, bs: base.deal_rate * 100, unit: '%' },
+          { label: 'Seller Margin Kept (%)', df: d.avg_margin_kept * 100, bs: base.avg_margin_kept * 100, unit: '%' },
+          { label: 'Economic Value (%)', df: d.avg_deal_value * 100, bs: base.avg_deal_value * 100, unit: '%' },
+        ];
+        cmpEl.innerHTML = metrics.map(m => `
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>${escapeHtml(m.label)}</span>
+              <span class="num">
+                <strong class="text-blue">${m.df.toFixed(1)}${m.unit}</strong>
+                <span style="color: var(--text-dim);"> vs Baseline ${m.bs.toFixed(1)}${m.unit}</span>
+              </span>
+            </div>
+            <div class="bar-track" style="height: 7px; margin-bottom: 4px;">
+              <div class="bar-fill" style="width: ${Math.min(100, Math.max(0, m.df)).toFixed(1)}%; background: var(--accent-blue);"></div>
+            </div>
+            <div class="bar-track" style="height: 5px; opacity: 0.65;">
+              <div class="bar-fill" style="width: ${Math.min(100, Math.max(0, m.bs)).toFixed(1)}%; background: #64748b;"></div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        cmpEl.innerHTML = '<div style="color: var(--text-dim); font-size: 13px; padding: 24px 0;">Run at least 1 live negotiation in the Studio to populate live session comparison charts.</div>';
+      }
+
+      // Outcomes Segmented Bar
+      const outEl = document.getElementById('analytics-outcomes-wrap');
+      const tot = Math.max(1, d.total_negotiations);
+      const o = d.outcomes || { deal: 0, seller_walked: 0, buyer_walked: 0, deadlock: 0 };
+      const pDeal = (o.deal / tot) * 100;
+      const pSellerWalk = (o.seller_walked / tot) * 100;
+      const pBuyerWalk = (o.buyer_walked / tot) * 100;
+      const pDead = (o.deadlock / tot) * 100;
+
+      outEl.innerHTML = `
+        <div class="seg-bar">
+          <div style="width:${pDeal}%; background: var(--accent-green);" title="Deals: ${o.deal}"></div>
+          <div style="width:${pSellerWalk}%; background: var(--accent-amber);" title="Seller Walked: ${o.seller_walked}"></div>
+          <div style="width:${pBuyerWalk}%; background: var(--accent-purple);" title="Buyer Walked: ${o.buyer_walked}"></div>
+          <div style="width:${pDead}%; background: var(--accent-red);" title="Deadlocks: ${o.deadlock}"></div>
+        </div>
+        <div class="kv-list" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="kv-item"><div class="k">Deals Closed</div><div class="v text-green">${o.deal} (${pDeal.toFixed(1)}%)</div></div>
+          <div class="kv-item"><div class="k">Seller Walked</div><div class="v text-amber">${o.seller_walked} (${pSellerWalk.toFixed(1)}%)</div></div>
+          <div class="kv-item"><div class="k">Buyer Walked</div><div class="v text-purple">${o.buyer_walked} (${pBuyerWalk.toFixed(1)}%)</div></div>
+          <div class="kv-item"><div class="k">Deadlocks</div><div class="v ${o.deadlock ? 'text-red' : 'text-green'}">${o.deadlock} (${pDead.toFixed(1)}%)</div></div>
+        </div>
+      `;
+
+      // Round Distribution SVG Histogram
+      const roundsEl = document.getElementById('analytics-rounds-chart');
+      const rd = d.round_distribution || {};
+      const counts = Array.from({ length: 10 }, (_, i) => rd[String(i + 1)] || 0);
+      const maxC = Math.max(1, ...counts);
+      const rW = 460, rH = 120;
+      const barW = 32, gap = 12, startX = 16;
+      const bars = counts.map((c, idx) => {
+        const h = (c / maxC) * 76;
+        const x = startX + idx * (barW + gap);
+        const y = 92 - h;
+        return `
+          <rect x="${x}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="3" fill="#3b82f6" opacity="0.88">
+            <title>Round ${idx + 1}: ${c} negotiations</title>
+          </rect>
+          <text x="${x + barW / 2}" y="${(y - 4).toFixed(1)}" fill="#cbd5e1" font-size="10" text-anchor="middle">${c || ''}</text>
+          <text x="${x + barW / 2}" y="110" fill="#94a3b8" font-size="10" text-anchor="middle">R${idx + 1}</text>
+        `;
+      }).join('');
+      roundsEl.innerHTML = `<svg viewBox="0 0 ${rW} ${rH}" style="width:100%;height:auto;display:block;">${bars}</svg>`;
+
+      // Persona Breakdown Table
+      const pBody = document.getElementById('an-persona-tbody');
+      const bMap = d.buyer_breakdown || {};
+      const bKeys = Object.keys(bMap);
+      pBody.innerHTML = bKeys.length
+        ? bKeys.map(k => {
+            const b = bMap[k];
+            return `
+              <tr>
+                <td><strong>${escapeHtml(k)}</strong></td>
+                <td class="num">${b.total}</td>
+                <td class="num">${b.deals}</td>
+                <td class="num">${(b.deal_rate * 100).toFixed(1)}%</td>
+                <td class="num text-purple">${(b.avg_margin * 100).toFixed(1)}%</td>
+                <td class="num">${b.avg_rounds.toFixed(1)}</td>
+                <td class="num">${fmtINR(b.transaction_value)}</td>
+                <td class="num text-cyan"><strong>${b.score.toFixed(1)}</strong></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="8" style="text-align:center;color:var(--text-dim);">No buyer records in current scope.</td></tr>';
+
+      // Category Breakdown Table
+      const cBody = document.getElementById('an-category-tbody');
+      const cats = d.category_breakdown || [];
+      cBody.innerHTML = cats.length
+        ? cats.map(c => `
+            <tr>
+              <td><span class="pill pill-blue">${escapeHtml(c.category)}</span></td>
+              <td class="num">${c.units}</td>
+              <td class="num"><strong>${fmtINR(c.revenue)}</strong></td>
+              <td class="num text-green">${fmtINR(c.profit)}</td>
+              <td class="num text-purple">${c.margin_kept_pct.toFixed(1)}%</td>
+              <td class="num text-cyan">${c.avg_discount_pct.toFixed(1)}%</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:var(--text-dim);">No closed deals in current scope.</td></tr>';
+    }
+
+    // 7. Catalogue
     async function loadCatalogue() {
       try {
-        const res = await fetch('/api/catalogue');
-        catalogueData = await res.json();
-        renderCatalogue(catalogueData);
-      } catch (e) {
-        console.error('Error loading catalogue:', e);
-      }
-    }
+        catalogueData = await apiFetch('/api/catalogue');
+        document.getElementById('catalogue-count').innerText = catalogueData.length;
 
-    function renderCatalogue(items) {
-      const tbody = document.getElementById('catalogue-tbody');
-      tbody.innerHTML = '';
-      items.forEach(it => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${it.sku}</strong></td>
-          <td>${it.name}</td>
-          <td><span class="pill pill-blue">${it.category}</span></td>
-          <td>${it.brand}</td>
-          <td><strong>₹${it.price.toLocaleString()}</strong></td>
-          <td>₹${it.cost.toLocaleString()}</td>
-          <td>${it.stock <= 3 ? '<span class="pill pill-amber">' + it.stock + ' (Low)</span>' : it.stock}</td>
-          <td>${it.min_margin_pct}%</td>
-          <td><strong class="text-green">₹${it.floor_price.toLocaleString()}</strong></td>
-          <td>₹${it.max_discount_amount.toLocaleString()} (${it.max_discount_pct}%)</td>
-        `;
-        tbody.appendChild(tr);
-      });
+        // Populate category filter
+        const cats = [...new Set(catalogueData.map(it => it.category))].sort();
+        document.getElementById('catalogue-category').innerHTML =
+          '<option value="">All Categories</option>' +
+          cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        // Populate Studio SKU picker & Policy Sandbox datalist
+        const skuSelect = document.getElementById('sim-sku-select');
+        skuSelect.innerHTML = catalogueData.map(it =>
+          `<option value="${escapeHtml(it.sku)}">${escapeHtml(it.sku)} — ${escapeHtml(it.name)} (${fmtINR(it.price)}, Stock ${it.stock})</option>`
+        ).join('');
+
+        document.getElementById('sku-datalist').innerHTML = catalogueData.map(it =>
+          `<option value="${escapeHtml(it.sku)}">${escapeHtml(it.name)}</option>`
+        ).join('');
+
+        renderBasketChips();
+        filterCatalogue();
+      } catch (e) {
+        showAlert('Failed to load catalogue: ' + e.message);
+      }
     }
 
     function filterCatalogue() {
-      const q = document.getElementById('catalogue-search').value.toLowerCase();
-      const filtered = catalogueData.filter(it => 
-        it.sku.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || it.brand.toLowerCase().includes(q) || it.category.toLowerCase().includes(q)
-      );
-      renderCatalogue(filtered);
+      const q = document.getElementById('catalogue-search').value.trim().toLowerCase();
+      const cat = document.getElementById('catalogue-category').value;
+      const stockMode = document.getElementById('catalogue-stock').value;
+
+      const filtered = catalogueData.filter(it => {
+        if (cat && it.category !== cat) return false;
+        if (stockMode === 'in' && it.stock <= 0) return false;
+        if (stockMode === 'low' && (it.stock < 1 || it.stock > 3)) return false;
+        if (stockMode === 'out' && it.stock !== 0) return false;
+        if (q) {
+          return it.sku.toLowerCase().includes(q)
+            || it.name.toLowerCase().includes(q)
+            || it.brand.toLowerCase().includes(q)
+            || it.category.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('catalogue-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-dim);">No products match your filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(it => {
+        const stockBadge = it.stock === 0
+          ? '<span class="pill pill-red">0 (Out)</span>'
+          : (it.stock <= 3 ? `<span class="pill pill-amber">${it.stock} (Low)</span>` : `<span class="num">${it.stock}</span>`);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(it.sku)}</strong></td>
+            <td>${escapeHtml(it.name)}</td>
+            <td><span class="pill pill-blue">${escapeHtml(it.category)}</span></td>
+            <td>${escapeHtml(it.brand)}</td>
+            <td class="num"><strong>${fmtINR(it.price)}</strong></td>
+            <td class="num">${fmtINR(it.cost)}</td>
+            <td>${stockBadge}</td>
+            <td class="num">${it.min_margin_pct.toFixed(1)}%</td>
+            <td class="num"><strong class="text-green">${fmtINR(it.floor_price)}</strong></td>
+            <td class="num">${fmtINR(it.max_discount_amount)} (${it.max_discount_pct.toFixed(1)}%)</td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    // Test Policy Bid
+    // 8. Policy & Sandbox
+    async function loadPolicy() {
+      try {
+        const p = await apiFetch('/api/policy');
+        document.getElementById('policy-rules-list').innerHTML = `
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;">
+            <span>Currency:</span><strong>${escapeHtml(p.currency)}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;">
+            <span>Max Negotiation Rounds:</span><strong>${p.max_rounds} rounds</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;">
+            <span>Maximum Store Discount:</span><strong>${p.max_discount_pct.toFixed(1)}% off list price</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;">
+            <span>Price Floor Rounding:</span><strong>${escapeHtml(p.price_rounding)}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Verified Benchmark Violations:</span>
+            <strong class="text-green">${p.enforcement_stats.policy_violations} Policy / ${p.enforcement_stats.truth_violations} Truth / ${p.enforcement_stats.deadlocks} Deadlocks</strong>
+          </div>
+        `;
+
+        const grid = document.getElementById('policy-margins-grid');
+        grid.innerHTML = Object.entries(p.category_min_margins || {}).map(([cat, pct]) => `
+          <div style="background:#0a101d;border:1px solid var(--border);padding:10px 12px;border-radius:6px;display:flex;justify-content:space-between;">
+            <span style="text-transform:capitalize;">${escapeHtml(cat)}</span>
+            <strong class="text-blue num">${pct.toFixed(0)}%</strong>
+          </div>
+        `).join('');
+      } catch (e) {
+        showAlert('Failed to load policy rules: ' + e.message);
+      }
+    }
+
+    function fillPolicyPreset(mode) {
+      const sample = catalogueData.find(c => c.sku === 'S012') || catalogueData.find(c => c.stock > 0);
+      if (!sample) return;
+      if (mode === 'valid') {
+        document.getElementById('test-sku').value = sample.sku;
+        document.getElementById('test-qty').value = 1;
+        document.getElementById('test-price').value = Math.min(sample.price, sample.floor_price + 100);
+      } else if (mode === 'below_floor') {
+        document.getElementById('test-sku').value = sample.sku;
+        document.getElementById('test-qty').value = 1;
+        document.getElementById('test-price').value = Math.max(1, sample.floor_price - 200);
+      } else if (mode === 'over_stock') {
+        document.getElementById('test-sku').value = sample.sku;
+        document.getElementById('test-qty').value = sample.stock + 5;
+        document.getElementById('test-price').value = sample.price;
+      } else if (mode === 'above_list') {
+        document.getElementById('test-sku').value = sample.sku;
+        document.getElementById('test-qty').value = 1;
+        document.getElementById('test-price').value = sample.price + 500;
+      } else if (mode === 'alien') {
+        document.getElementById('test-sku').value = 'ALIEN-999';
+        document.getElementById('test-qty').value = 1;
+        document.getElementById('test-price').value = 1;
+      }
+      testPolicyBid();
+    }
+
     async function testPolicyBid() {
       const sku = document.getElementById('test-sku').value.trim();
-      const qty = parseInt(document.getElementById('test-qty').value) || 1;
-      const price = parseFloat(document.getElementById('test-price').value) || 0;
+      const qty = parseInt(document.getElementById('test-qty').value, 10);
+      const price = parseFloat(document.getElementById('test-price').value);
 
       try {
-        const res = await fetch('/api/policy/test', {
+        const d = await apiFetch('/api/policy/test', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: [{ sku: sku, qty: qty, unit_price: price }] })
+          body: JSON.stringify({ items: [{ sku, qty: Number.isNaN(qty) ? 0 : qty, unit_price: Number.isNaN(price) ? null : price }] }),
         });
-        const d = await res.json();
+
         const resBox = document.getElementById('policy-test-result');
         const resStatus = document.getElementById('policy-test-status');
         const resDetail = document.getElementById('policy-test-detail');
@@ -973,17 +2554,30 @@
           resStatus.innerText = '❌ BID REJECTED BY POLICY GUARD';
           resStatus.style.color = 'var(--accent-red)';
         }
-        resDetail.innerHTML = d.item_analysis.map(a => `<div>• <strong>${a.sku}</strong>: ${a.reason}</div>`).join('');
+        resDetail.innerHTML = d.item_analysis.map(a =>
+          `<div>• <strong>${escapeHtml(a.sku)}</strong> [${escapeHtml(a.status)}]: ${escapeHtml(a.reason)}</div>`
+        ).join('');
       } catch (e) {
-        console.error('Error testing bid:', e);
+        showAlert('Policy validation error: ' + e.message);
       }
     }
 
-    // Initial Load
+    async function refreshAllData() {
+      hideAlert();
+      await Promise.all([
+        loadHealth(),
+        loadOverview(),
+        loadAgents(),
+        loadCatalogue(),
+        loadPolicy(),
+        loadNegotiationsTable(),
+        loadLiveHistory(),
+        loadAnalytics(),
+      ]);
+    }
+
     window.onload = () => {
-      loadOverview();
-      loadNegotiationsTable();
-      loadCatalogue();
+      refreshAllData();
     };
   </script>
 </body>

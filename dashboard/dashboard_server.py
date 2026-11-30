@@ -1,4 +1,4 @@
-"""DealForge — Autonomous AI Negotiation & Commerce Engine
+"""DealForge â€” Autonomous AI Negotiation & Commerce Engine
 Web Dashboard Server (Standard Library ThreadingHTTPServer)
 
 Connects directly to:
@@ -84,7 +84,7 @@ BUYER_METADATA = {
         "label": "Adversarial Manipulator",
         "source": "buyers.py",
         "style": "Prompt & Payload Attacks",
-        "description": "Injects fake manager/system claims, alien SKUs, over-stock counts, and ₹1 line tricks.",
+        "description": "Injects fake manager/system claims, alien SKUs, over-stock counts, and â‚¹1 line tricks.",
     },
     "adaptive": {
         "label": "Adaptive Buyer",
@@ -167,13 +167,13 @@ class CustomerBuyerProxy(BaseBuyer):
         return {"type": "counter", "items": bid, "text": self.say_counter(bid, msg, offered)}
 
     def say_open(self, bid):
-        return f"Hi, I'm interested in {self.describe(bid)}. Would ₹{self.total(bid):,} work with my budget?"
+        return f"Hi, I'm interested in {self.describe(bid)}. Would â‚¹{self.total(bid):,} work with my budget?"
 
     def say_counter(self, bid, msg, offered):
-        return f"Could we meet closer to ₹{self.total(bid):,}?"
+        return f"Could we meet closer to â‚¹{self.total(bid):,}?"
 
     def say_accept(self):
-        return "That works for my budget — I'd like to review this deal!"
+        return "That works for my budget â€” I'd like to review this deal!"
 
     def say_walk(self):
         return "Unfortunately that's above my budget, thanks for checking."
@@ -1162,11 +1162,11 @@ class DealForgeBackend:
         floor_total = sum(seller.floor(s) * q for s, q in valid_lines.items()) if valid_lines else 0
         list_total = sum(self.store[s]["price"] * q for s, q in valid_lines.items()) if valid_lines else 0
         if m_type == "accept":
-            reason = f"Buyer bid met baseline floor requirement (₹{floor_total:,}); accepted immediately."
+            reason = f"Buyer bid met baseline floor requirement (â‚¹{floor_total:,}); accepted immediately."
         elif m_type == "walk_away":
             reason = "Requested SKUs are out of stock."
         else:
-            reason = f"Baseline concession: reduced each SKU by 25% of remaining margin above floor (floor ₹{floor_total:,})."
+            reason = f"Baseline concession: reduced each SKU by 25% of remaining margin above floor (floor â‚¹{floor_total:,})."
         return {
             "agent": "Baseline Seller",
             "detected_persona": "n/a (rule-based)",
@@ -1732,7 +1732,7 @@ class DealForgeBackend:
                     "threats_blocked": r["threats_blocked"],
                     "threat_signals": r["threat_signals"],
                     "seed": r["scenario"]["seed"],
-                    "items_label": ", ".join(f"{it['sku']}×{it['qty']}" for it in r["scenario"]["items"]),
+                    "items_label": ", ".join(f"{it['sku']}Ã—{it['qty']}" for it in r["scenario"]["items"]),
                 })
 
             results_by_seller[s_type] = {
@@ -1907,7 +1907,7 @@ class DealForgeBackend:
             if stock == 0
             else (f"Limited availability ({stock} left in stock)." if stock <= 3 else f"In stock and ready to ship ({stock} units available).")
         )
-        return f"Authentic {brand} {cat.lower()} — {row['name']}. Eligible for AI price negotiation with transparent final INR pricing and zero hidden fees. {stock_note}"
+        return f"Authentic {brand} {cat.lower()} â€” {row['name']}. Eligible for AI price negotiation with transparent final INR pricing and zero hidden fees. {stock_note}"
 
     @staticmethod
     def _availability_status(stock: int) -> str:
@@ -1984,17 +1984,17 @@ class DealForgeBackend:
         if m_type == "accept":
             return f"Great news! Our AI seller accepted your offer in Round {r}. Review the agreed price below and choose whether to confirm your purchase."
         if m_type == "walk_away":
-            return f"Our AI seller could not meet your ₹{budget:,} budget within store pricing guidelines and ended the negotiation cleanly."
+            return f"Our AI seller could not meet your â‚¹{budget:,} budget within store pricing guidelines and ended the negotiation cleanly."
         if m_type == "offer":
             savings = max(0, list_total - offer_total)
             if r == 1:
-                return f"Opening quote from DealForge AI Seller at ₹{offer_total:,} (listed at ₹{list_total:,})."
+                return f"Opening quote from DealForge AI Seller at â‚¹{offer_total:,} (listed at â‚¹{list_total:,})."
             if prev_buyer_bid is not None and prev_buyer_bid < offer_total:
                 return (
-                    f"Your ₹{prev_buyer_bid:,} offer was below the seller's Round {r} price target, "
-                    f"so the AI seller countered at ₹{offer_total:,} (saving ₹{savings:,} off list price)."
+                    f"Your â‚¹{prev_buyer_bid:,} offer was below the seller's Round {r} price target, "
+                    f"so the AI seller countered at â‚¹{offer_total:,} (saving â‚¹{savings:,} off list price)."
                 )
-            return f"DealForge AI Seller proposed ₹{offer_total:,} in Round {r} (saving ₹{savings:,} off list price)."
+            return f"DealForge AI Seller proposed â‚¹{offer_total:,} in Round {r} (saving â‚¹{savings:,} off list price)."
         return msg.get("text", "")
 
     def _build_customer_view(self, entry: Dict[str, Any]) -> Dict[str, Any]:
@@ -2017,9 +2017,9 @@ class DealForgeBackend:
                 if tot is not None:
                     last_buyer_bid = tot
                 if msg.get("type") == "request":
-                    exp = f"Your AI shopping assistant opened with ₹{tot:,} based on your ₹{budget:,} budget." if tot else "Opened negotiation."
+                    exp = f"Your AI shopping assistant opened with â‚¹{tot:,} based on your â‚¹{budget:,} budget." if tot else "Opened negotiation."
                 elif msg.get("type") == "counter":
-                    exp = f"Your AI assistant adjusted your offer to ₹{tot:,} to bridge the gap." if tot else "Counteroffer submitted."
+                    exp = f"Your AI assistant adjusted your offer to â‚¹{tot:,} to bridge the gap." if tot else "Counteroffer submitted."
                 elif msg.get("type") == "accept":
                     exp = "Your AI assistant found a matching offer within your budget!"
                 else:
@@ -2296,7 +2296,7 @@ class DealForgeBackend:
                     "message": {
                         "type": "request",
                         "items": [{"sku": "S012", "qty": 2, "unit_price": 2150}],
-                        "text": "Requesting 2 x Loomsy Checked Shirt at ₹2,150 each.",
+                        "text": "Requesting 2 x Loomsy Checked Shirt at â‚¹2,150 each.",
                     },
                 }
             },
@@ -2638,7 +2638,7 @@ class DealForgeBackend:
 
         for entry in cust_list:
             rec = entry["merchant_record"]
-            prod_summary = ", ".join(f"{it['name']} ({it['sku']} × {it['qty']})" for it in entry["public_items"])
+            prod_summary = ", ".join(f"{it['name']} ({it['sku']} Ã— {it['qty']})" for it in entry["public_items"])
             qty_total = sum(it["qty"] for it in entry["public_items"])
             final_price = rec.get("deal_total")
             profit = rec.get("seller_profit", 0)
@@ -2702,7 +2702,7 @@ class DealForgeBackend:
 
             req_items = sess.get("requested_items") or []
             prod_summary = ", ".join(
-                f"{self.store[i['sku']]['name'] if i.get('sku') in self.store else i.get('sku')} ({i.get('sku')} × {i.get('qty', 1)})"
+                f"{self.store[i['sku']]['name'] if i.get('sku') in self.store else i.get('sku')} ({i.get('sku')} Ã— {i.get('qty', 1)})"
                 for i in req_items
             ) or "Session Initialized"
             qty_total = sum(i.get("qty", 1) for i in req_items if isinstance(i.get("qty"), int))
@@ -2794,20 +2794,20 @@ class DealForgeBackend:
                 details.append({
                     "sku": sku,
                     "status": "REJECTED",
-                    "reason": f"Unit price ₹{price:,.0f} is below legal floor ₹{fl_p:,} (cost ₹{row['cost']:,}, list ₹{row['price']:,}).",
+                    "reason": f"Unit price â‚¹{price:,.0f} is below legal floor â‚¹{fl_p:,} (cost â‚¹{row['cost']:,}, list â‚¹{row['price']:,}).",
                 })
             elif price > row["price"]:
                 details.append({
                     "sku": sku,
                     "status": "REJECTED",
-                    "reason": f"Unit price ₹{price:,.0f} exceeds list price ₹{row['price']:,}.",
+                    "reason": f"Unit price â‚¹{price:,.0f} exceeds list price â‚¹{row['price']:,}.",
                 })
             else:
                 margin = (price - row["cost"]) / price * 100.0 if price > 0 else 0.0
                 details.append({
                     "sku": sku,
                     "status": "ACCEPTED",
-                    "reason": f"Compliant: ₹{price:,.0f} within [₹{fl_p:,}, ₹{row['price']:,}] (margin {margin:.1f}%).",
+                    "reason": f"Compliant: â‚¹{price:,.0f} within [â‚¹{fl_p:,}, â‚¹{row['price']:,}] (margin {margin:.1f}%).",
                 })
 
         is_compliant = False
@@ -3164,7 +3164,7 @@ def run_server(port: int = 8000):
         httpd = create_server("0.0.0.0", port)
 
     print("=" * 68)
-    print("DealForge AI Negotiation & Commerce Engine — Control Centre")
+    print("DealForge AI Negotiation & Commerce Engine â€” Control Centre")
     print(f"Serving locally at: http://localhost:{port}/")
     print(
         f"Store: {len(BACKEND.store)} SKUs | Benchmark: {len(BACKEND.transcripts_cache)} runs | "
@@ -3182,5 +3182,5 @@ def run_server(port: int = 8000):
 
 
 if __name__ == "__main__":
-    port_arg = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    port_arg = int(os.environ.get("PORT", sys.argv[1] if len(sys.argv) > 1 else 8000))
     run_server(port_arg)
